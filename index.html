@@ -98,7 +98,9 @@ body.editing .sel{outline:3px solid #fc4!important;box-shadow:0 0 16px #fc4}
 #phText{flex:1;width:100%;margin-top:16px;font-size:15px;line-height:1.7;color:#eee;overflow:auto;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
 .phBtns{display:flex;gap:60px}
 .phBtns button{width:66px;height:66px;border-radius:50%;border:none;font-size:26px;color:#fff;cursor:pointer}
+#phone,#phone *{touch-action:none;-webkit-user-select:none;user-select:none}
 #phDecline{background:#d33}
+#phDecline:disabled{opacity:.35;filter:grayscale(1)}
 #phAnswer{background:#2b4;animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 12px rgba(40,190,70,.25)}}
 #phGo{margin-top:10px}
@@ -1288,8 +1290,8 @@ function upPhase2(dt){var f=G.f,s=PROJ.s;
  if(!f.near&&s>RS[11]-2){f.near=1;setObj('自宅（103号室）のドアを調べて 中に入る');}}
 
 function startPhase3(){clearTimers();hideDialog();G.phase=3;G.state='phone';showHUD(false);AU.clunk();$('fade').style.opacity=1;resetTouch();
- setTimeout(function(){phaseCard(3,'着信');$('phone').classList.remove('hidden');$('phStatus').textContent='着信中…';$('phText').innerHTML='';$('phBtns').classList.remove('hidden');$('phGo').classList.add('hidden');G.declines=0;AU.ringStart();},1500);}
-function answerPhone(){AU.ringStop();$('phBtns').classList.add('hidden');$('phStatus').textContent='通話中 00:00';AU.set(AU.staticGain.gain,0.02);
+ setTimeout(function(){phaseCard(3,'着信');$('phone').classList.remove('hidden');$('phStatus').textContent='着信中…';$('phText').innerHTML='';$('phBtns').classList.remove('hidden');$('phGo').classList.add('hidden');G.declines=0;G.phAnswered=false;G.phLock=false;$('phDecline').disabled=false;AU.ringStart();},1500);}
+function answerPhone(){if(G.phAnswered)return;G.phAnswered=true;G.phLock=true;$('phDecline').disabled=true;AU.ringStop();$('phBtns').classList.add('hidden');$('phStatus').textContent='通話中 00:00';AU.set(AU.staticGain.gain,0.02);
  var lines=['店長：「もしもし。こちら、ファミリーレストランひまわりです」','店長：「お客様、財布をお忘れですよ？ お会計もまだみたいですし、どうされました？」','店長：「……お連れ様も、ずっとお待ちですよ」','<span style="color:#e66">（受話器の向こうで、女の笑い声がした）</span>'];
  var i=0,sec=0;var clk=setInterval(function(){sec++;$('phStatus').textContent='通話中 00:'+(sec<10?'0':'')+sec;},1000);
  function next(){if(i>=lines.length){setTimeout(function(){clearInterval(clk);AU.set(AU.staticGain.gain,0);$('phStatus').textContent='通話終了';$('phGo').classList.remove('hidden');},1200);return;}var p=document.createElement('p');p.style.margin='0 0 10px';$('phText').appendChild(p);var s=lines[i++],k=0;if(s.charAt(0)==='<'){p.innerHTML=s;AU.whisper(0.2);setTimeout(next,1800);return;}var iv=setInterval(function(){k++;p.textContent=s.slice(0,k);if(k%3===0)AU.tone(rand(180,260),0.03,'triangle',0.03);if(k>=s.length){clearInterval(iv);setTimeout(next,1100);}},55);}
@@ -1604,6 +1606,7 @@ window.addEventListener('keydown',function(e){K[e.code]=true;if(e.code==='KeyE'|
 window.addEventListener('keyup',function(e){K[e.code]=false;});
 window.addEventListener('blur',function(){for(var k in K)K[k]=false;});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
+var lastTE=0;document.addEventListener('touchend',function(e){var now=Date.now(),tg=e.target;if(now-lastTE<350&&!(tg&&tg.tagName==='INPUT'))e.preventDefault();lastTE=now;},{passive:false});document.addEventListener('dblclick',function(e){e.preventDefault();});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&G.state==='play')pause();});
 
 /* ================= UI BUTTONS ================= */
@@ -1618,9 +1621,12 @@ $('vol').addEventListener('input',function(e){AU.vol=parseFloat(e.target.value);
 $('btnRetry').addEventListener('click',function(){G.deaths++;retry();});
 $('btnEndTitle').addEventListener('click',function(){location.reload();});
 Array.prototype.forEach.call(document.querySelectorAll('.story'),function(b){b.addEventListener('click',function(){var n=+b.getAttribute('data-s');AU.init();$('title').classList.add('hidden');setupStory(n);showHUD(true);G.state='play';G.start=performance.now();if(n===2)startS21();else startPhase1();});});
-$('phAnswer').addEventListener('click',answerPhone);
-$('phDecline').addEventListener('click',function(){G.declines=(G.declines||0)+1;var b=$('phBody');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');AU.glitch();if(G.declines>=2){$('phStatus').textContent='……勝手に、繋がった';setTimeout(answerPhone,900);}else $('phStatus').textContent='……着信が、止まらない';});
-$('phGo').addEventListener('click',function(){$('phone').classList.add('hidden');G.state='play';showHUD(true);startPhase4(false);});
+function phBtn(id,fn){var el=$(id);el.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();fn();});el.addEventListener('click',function(e){e.preventDefault();});el.addEventListener('dblclick',function(e){e.preventDefault();});}
+phBtn('phAnswer',answerPhone);
+phBtn('phDecline',function(){if(G.phLock||G.phAnswered)return;G.declines=(G.declines||0)+1;var b=$('phBody');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');AU.glitch();
+ if(G.declines>=2){G.phLock=true;$('phDecline').disabled=true;$('phStatus').textContent='……勝手に、繋がった';setTimeout(answerPhone,900);}
+ else{G.phLock=true;$('phStatus').textContent='……着信が、止まらない';setTimeout(function(){if(!G.phAnswered)G.phLock=false;},700);}});
+$('phGo').addEventListener('click',function(){if(G.state!=='phone')return;$('phone').classList.add('hidden');G.state='play';showHUD(true);startPhase4(false);});
 $('tctl').innerHTML=isTouch?'左下スティック：移動 ／ 右側スワイプ：視点<br>右側タップ or「調べる」：調べる・会計<br>「ダッシュ」：走る切替 ／「ライト」：懐中電灯':'WASD：移動 ／ Shift：ダッシュ ／ マウスドラッグ：視点<br>E・クリック：調べる・会計 ／ F：懐中電灯 ／ P・Esc：ポーズ ／ M：ミュート';
 
 window.addEventListener('resize',function(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyLayout();});
