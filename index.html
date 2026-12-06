@@ -27,8 +27,8 @@ button{font-family:inherit;touch-action:manipulation}
 #phaseLabel{font-size:12px;letter-spacing:.3em;color:#b88;opacity:.85}
 #objective{display:inline-block;margin-top:6px;padding:6px 14px;background:rgba(0,0,0,.6);border-left:3px solid #b22;font-size:15px;color:#eee;max-width:100%;line-height:1.5}
 #loopInfo{margin-top:6px;font-size:13px;color:#f88;letter-spacing:.08em;display:none;font-family:Menlo,Consolas,monospace;text-shadow:0 0 6px #600}
-#topBtns{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 10px);display:none;gap:8px;z-index:20}
-.ib{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);color:#ddd;font-size:17px;cursor:pointer;padding:0}
+#topBtns{display:none;z-index:20}
+.ib{position:fixed;z-index:20;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.55);color:#ddd;font-size:17px;cursor:pointer;padding:0}
 #reticle{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.6);pointer-events:none;display:none;z-index:4}
 #reticle.on{width:16px;height:16px;margin:-8px 0 0 -8px;background:transparent;border:2px solid #f55;box-shadow:0 0 8px #f22}
 #prompt{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);padding:5px 12px;background:rgba(0,0,0,.7);border:1px solid rgba(255,80,80,.55);font-size:14px;color:#fff;pointer-events:none;display:none;white-space:nowrap;z-index:4}
@@ -43,12 +43,20 @@ button{font-family:inherit;touch-action:manipulation}
 #pcNum{font-size:13px;color:#c55;letter-spacing:.4em}
 #pcTitle{font-size:30px;color:#eee;text-shadow:0 0 14px #900}
 #touchUI{display:none;z-index:8}
-#stickBase{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);pointer-events:none;z-index:8}
+#stickBase{position:fixed;width:130px;height:130px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);pointer-events:none;z-index:8}
 #stickKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.4)}
-#tBtns{position:fixed;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;align-items:flex-end;gap:12px;z-index:9}
-#tRow{display:flex;gap:12px}
-.tb{width:70px;height:70px;border-radius:50%;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.3);color:#eee;font-size:14px;padding:0}
+#tBtns,#tRow{display:contents}
+.tb{position:fixed;z-index:9;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.3);color:#eee;font-size:14px;padding:0}
 #tInteract{width:90px;height:90px;border-color:#c44;font-size:15px}
+body.editing .tb,body.editing .ib,body.editing #stickBase{z-index:62!important;pointer-events:auto!important;outline:2px dashed rgba(255,200,80,.85);outline-offset:3px;cursor:move;touch-action:none}
+body.editing .sel{outline:3px solid #fc4!important;box-shadow:0 0 16px #fc4}
+#layoutEd{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.5);display:none}
+#layoutPanel{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:70;background:rgba(22,6,6,.96);border:1px solid #844;padding:10px 14px;display:flex;flex-direction:column;gap:7px;align-items:center;width:min(420px,62vw);font-size:14px;text-align:center}
+#layoutPanel b{letter-spacing:.2em;color:#f99}#layoutPanel small{color:#bbb}
+#layoutPanel label{display:flex;align-items:center;gap:8px}
+.layBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.layBtns button,#btnLayoutTitle{background:#200;border:1px solid #733;color:#eee;padding:7px 10px;font-size:13px;cursor:pointer}
+#btnLayoutTitle{margin-top:14px}
 #tInteract.ready{background:rgba(170,30,30,.6);box-shadow:0 0 14px #f33}
 .tb.on{background:rgba(160,40,40,.55);border-color:#f88}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:30}
@@ -124,6 +132,10 @@ button{font-family:inherit;touch-action:manipulation}
 <div id="stamina"><div></div></div>
 <div id="phaseCard"><div id="pcNum"></div><div id="pcTitle"></div></div>
 
+<div id="layoutEd"><div id="layoutPanel"><b>ボタン配置の設定</b><small>ボタンをドラッグして移動／選んだボタンの大きさを変更</small>
+ <div>選択中：<span id="layName" style="color:#fc4"></span></div>
+ <label>大きさ <input type="range" id="laySize" min="50" max="200" step="5" value="100"> <span id="laySizeV">100</span>%</label>
+ <div class="layBtns"><button id="layResetOne">このボタンを戻す</button><button id="layReset">全部初期配置</button><button id="layCancel">キャンセル</button><button id="laySave">保存して閉じる</button></div></div></div>
 <div id="touchUI">
   <div id="stickBase"><div id="stickKnob"></div></div>
   <div id="tBtns">
@@ -153,6 +165,7 @@ button{font-family:inherit;touch-action:manipulation}
     <button class="story" data-s="1"><b>ストーリー1</b><span>会計の代償</span><small>深夜のファミレス。レジの横に立つ見知らぬ女。<br>会計をせずに、店を飛び出した――</small></button>
     <button class="story" data-s="2"><b>ストーリー2</b><span>ぬいぐるみ供養</span><small>捨てても戻ってくる、古いクマのぬいぐるみ。<br>町はずれの神社へ、納めに行く――</small></button>
   </div>
+  <button id="btnLayoutTitle">⚙ ボタン配置の設定</button>
   <div class="tctl" id="tctl"></div>
   <p class="tnote">🎧 ヘッドホン推奨 ／ 音が出ます ／ 一人称ホラー（ジャンプスケアあり）</p>
 </div>
@@ -161,6 +174,7 @@ button{font-family:inherit;touch-action:manipulation}
   <div class="box">
     <h2>PAUSE</h2>
     <button id="pResume">再開する</button>
+    <button id="pLayout">ボタン配置の設定</button>
     <button id="pRetry">チェックポイントからやり直す</button>
     <label>音量 <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8"></label>
     <button id="pMute">ミュート：OFF</button>
@@ -1566,22 +1580,20 @@ function drawNoise(){var d=nimg.data;for(var i=0;i<d.length;i+=4){var v=(Math.ra
 /* ================= INPUT ================= */
 var TS={stickId:null,lookId:null,ox:0,oy:0,lx:0,ly:0,vx:0,vy:0,moved:0,lt:0,dash:false};
 var sb=$('stickBase'),sk=$('stickKnob');
-function stickRest(){sb.style.left='110px';sb.style.top=(innerHeight-115)+'px';sk.style.transform='translate(0,0)';}
 function resetTouch(){TS.stickId=TS.lookId=null;TS.vx=TS.vy=0;stickRest();}
-stickRest();
 var cvs=renderer.domElement;
 cvs.addEventListener('touchstart',function(e){e.preventDefault();if(G.state!=='play')return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
  if(t.clientX<innerWidth*0.45&&TS.stickId===null){TS.stickId=t.identifier;TS.ox=t.clientX;TS.oy=t.clientY;sb.style.left=t.clientX+'px';sb.style.top=t.clientY+'px';}
  else if(TS.lookId===null){TS.lookId=t.identifier;TS.lx=t.clientX;TS.ly=t.clientY;TS.moved=0;TS.lt=performance.now();}}},{passive:false});
 cvs.addEventListener('touchmove',function(e){e.preventDefault();for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
- if(t.identifier===TS.stickId){var dx=t.clientX-TS.ox,dy=t.clientY-TS.oy,l=Math.hypot(dx,dy),R=58;if(l>R){dx*=R/l;dy*=R/l;}TS.vx=dx/R;TS.vy=dy/R;sk.style.transform='translate('+dx+'px,'+dy+'px)';}
+ if(t.identifier===TS.stickId){var dx=t.clientX-TS.ox,dy=t.clientY-TS.oy,l=Math.hypot(dx,dy),R=STICK_R;if(l>R){dx*=R/l;dy*=R/l;}TS.vx=dx/R;TS.vy=dy/R;sk.style.transform='translate('+dx+'px,'+dy+'px)';}
  else if(t.identifier===TS.lookId){var mx=t.clientX-TS.lx,my=t.clientY-TS.ly;TS.lx=t.clientX;TS.ly=t.clientY;TS.moved+=Math.abs(mx)+Math.abs(my);P.yaw-=mx*0.0065;P.pitch=clamp(P.pitch-my*0.0055,-1.2,1.2);}}},{passive:false});
 function tEnd(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===TS.stickId){TS.stickId=null;TS.vx=TS.vy=0;stickRest();}else if(t.identifier===TS.lookId){TS.lookId=null;if(TS.moved<10&&performance.now()-TS.lt<300)interact();}}}
 cvs.addEventListener('touchend',tEnd);cvs.addEventListener('touchcancel',tEnd);
 function btn(id,fn){$(id).addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();fn();});}
 btn('tInteract',interact);
 btn('tLight',toggleLight);
-btn('tDash',function(){TS.dash=!TS.dash;$('tDash').classList.toggle('on',TS.dash);});
+btn('tDash',function(){if(EDIT.on)return;TS.dash=!TS.dash;$('tDash').classList.toggle('on',TS.dash);});
 function toggleLight(){if(G.state!=='play')return;G.light=!G.light;spot.intensity=G.light?2.0:0;AU.click();$('tLight').classList.toggle('on',G.light);}
 $('tLight').classList.add('on');
 var mDown=false,mMoved=0,mlx=0,mly=0;
@@ -1598,7 +1610,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&G.st
 function toggleMute(){AU.muted=!AU.muted;AU.applyVol();$('btnMute').textContent=AU.muted?'🔇':'🔊';$('pMute').textContent='ミュート：'+(AU.muted?'ON':'OFF');}
 function pause(){if(G.state!=='play')return;G.state='pause';$('pause').classList.remove('hidden');for(var k in K)K[k]=false;resetTouch();if(AU.ctx)AU.ctx.suspend();}
 function resume(){if(G.state!=='pause')return;$('pause').classList.add('hidden');G.state='play';if(AU.ctx)AU.ctx.resume();last=performance.now();}
-$('btnPause').addEventListener('click',pause);$('btnMute').addEventListener('click',toggleMute);
+$('btnPause').addEventListener('click',function(){if(!EDIT.on)pause();});$('btnMute').addEventListener('click',function(){if(!EDIT.on)toggleMute();});
 $('pResume').addEventListener('click',resume);$('pMute').addEventListener('click',toggleMute);
 $('pRetry').addEventListener('click',function(){if(G.phase===3)return;retry();});
 $('pTitle').addEventListener('click',function(){location.reload();});
@@ -1611,7 +1623,45 @@ $('phDecline').addEventListener('click',function(){G.declines=(G.declines||0)+1;
 $('phGo').addEventListener('click',function(){$('phone').classList.add('hidden');G.state='play';showHUD(true);startPhase4(false);});
 $('tctl').innerHTML=isTouch?'左下スティック：移動 ／ 右側スワイプ：視点<br>右側タップ or「調べる」：調べる・会計<br>「ダッシュ」：走る切替 ／「ライト」：懐中電灯':'WASD：移動 ／ Shift：ダッシュ ／ マウスドラッグ：視点<br>E・クリック：調べる・会計 ／ F：懐中電灯 ／ P・Esc：ポーズ ／ M：ミュート';
 
-window.addEventListener('resize',function(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(TS.stickId===null)stickRest();});
+window.addEventListener('resize',function(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyLayout();});
+
+/* ================= ボタン配置の設定（保存あり） ================= */
+var LAYOUT_KEY='yomichi_button_layout_v1';
+var LAY_ITEMS=[
+ {id:'stickBase',name:'移動スティック',base:130,def:function(W,H){return[110,H-115];}},
+ {id:'tInteract',name:'調べる',base:90,fs:15,def:function(W,H){return[W-78,H-178];}},
+ {id:'tLight',name:'ライト',base:70,fs:14,def:function(W,H){return[W-152,H-62];}},
+ {id:'tDash',name:'ダッシュ',base:70,fs:14,def:function(W,H){return[W-66,H-62];}},
+ {id:'btnPause',name:'ポーズ',base:46,fs:17,def:function(W,H){return[W-90,34];}},
+ {id:'btnMute',name:'ミュート',base:46,fs:17,def:function(W,H){return[W-36,34];}}];
+var LAYOUT={};try{LAYOUT=JSON.parse(localStorage.getItem(LAYOUT_KEY)||'{}')||{};}catch(e){LAYOUT={};}
+var STICK_R=58;
+function layItem(id){for(var i=0;i<LAY_ITEMS.length;i++)if(LAY_ITEMS[i].id===id)return LAY_ITEMS[i];return null;}
+function layOf(it){var W=innerWidth,H=innerHeight,L=LAYOUT[it.id]||{},d=it.def(W,H);return{x:L.fx!=null?L.fx*W:d[0],y:L.fy!=null?L.fy*H:d[1],sc:L.sc||1};}
+function applyLayout(){LAY_ITEMS.forEach(function(it){var el=$(it.id),l=layOf(it),sz=it.base*l.sc;el.style.width=el.style.height=sz+'px';
+ if(it.id==='stickBase'){STICK_R=58*l.sc;var kn=$('stickKnob'),ks=56*l.sc;kn.style.width=kn.style.height=ks+'px';kn.style.margin=(-ks/2)+'px 0 0 '+(-ks/2)+'px';if(TS.stickId===null){el.style.left=l.x+'px';el.style.top=l.y+'px';}}
+ else{el.style.left=l.x+'px';el.style.top=l.y+'px';el.style.fontSize=Math.round(it.fs*Math.max(0.75,Math.min(1.6,l.sc)))+'px';}});}
+function stickRest(){var l=layOf(LAY_ITEMS[0]);sb.style.left=l.x+'px';sb.style.top=l.y+'px';sk.style.transform='translate(0,0)';}
+var EDIT={on:false,sel:null,from:null,backup:'{}',drag:null};
+function selectItem(id){EDIT.sel=id;LAY_ITEMS.forEach(function(it){$(it.id).classList.toggle('sel',it.id===id);});var it=layItem(id),l=layOf(it);$('layName').textContent=it.name;$('laySize').value=Math.round(l.sc*100);$('laySizeV').textContent=Math.round(l.sc*100);}
+function openLayoutEditor(from){EDIT.on=true;EDIT.from=from;EDIT.backup=JSON.stringify(LAYOUT);resetTouch();document.body.classList.add('editing');$('layoutEd').style.display='block';$('touchUI').style.display='block';$('topBtns').style.display='flex';
+ if(from==='pause')$('pause').classList.add('hidden');else $('title').classList.add('hidden');applyLayout();selectItem('tInteract');}
+function closeLayoutEditor(save){if(save){try{localStorage.setItem(LAYOUT_KEY,JSON.stringify(LAYOUT));}catch(e){}}else{try{LAYOUT=JSON.parse(EDIT.backup);}catch(e){LAYOUT={};}}
+ EDIT.on=false;EDIT.drag=null;document.body.classList.remove('editing');$('layoutEd').style.display='none';LAY_ITEMS.forEach(function(it){$(it.id).classList.remove('sel');});applyLayout();
+ if(EDIT.from==='pause'){$('pause').classList.remove('hidden');$('touchUI').style.display=isTouch?'block':'none';$('topBtns').style.display='flex';}else{$('title').classList.remove('hidden');$('touchUI').style.display='none';$('topBtns').style.display='none';}
+ if(save){toast('ボタン配置を保存しました',2);}}
+LAY_ITEMS.forEach(function(it){var el=$(it.id);el.addEventListener('pointerdown',function(e){if(!EDIT.on)return;e.preventDefault();e.stopPropagation();selectItem(it.id);var l=layOf(it);EDIT.drag={id:it.id,ox:e.clientX-l.x,oy:e.clientY-l.y};try{el.setPointerCapture(e.pointerId);}catch(_){}});});
+window.addEventListener('pointermove',function(e){if(!EDIT.on||!EDIT.drag)return;var it=layItem(EDIT.drag.id),half=it.base*layOf(it).sc/2,W=innerWidth,H=innerHeight;
+ var x=clamp(e.clientX-EDIT.drag.ox,Math.min(half,W/2),Math.max(W-half,W/2)),y=clamp(e.clientY-EDIT.drag.oy,Math.min(half,H/2),Math.max(H-half,H/2));var L=LAYOUT[it.id]=LAYOUT[it.id]||{};L.fx=x/W;L.fy=y/H;applyLayout();});
+window.addEventListener('pointerup',function(){EDIT.drag=null;});window.addEventListener('pointercancel',function(){EDIT.drag=null;});
+$('laySize').addEventListener('input',function(e){if(!EDIT.sel)return;var v=parseInt(e.target.value,10)/100;var L=LAYOUT[EDIT.sel]=LAYOUT[EDIT.sel]||{};L.sc=v;$('laySizeV').textContent=Math.round(v*100);applyLayout();});
+$('layReset').addEventListener('click',function(){LAYOUT={};applyLayout();selectItem(EDIT.sel||'tInteract');});
+$('layResetOne').addEventListener('click',function(){if(EDIT.sel){delete LAYOUT[EDIT.sel];applyLayout();selectItem(EDIT.sel);}});
+$('layCancel').addEventListener('click',function(){closeLayoutEditor(false);});
+$('laySave').addEventListener('click',function(){closeLayoutEditor(true);});
+$('btnLayoutTitle').addEventListener('click',function(){openLayoutEditor('title');});
+$('pLayout').addEventListener('click',function(){openLayoutEditor('pause');});
+applyLayout();
 
 /* ================= MAIN LOOP ================= */
 var last=performance.now();
