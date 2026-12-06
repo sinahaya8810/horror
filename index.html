@@ -1148,6 +1148,28 @@ var OFUDA=[];var ofudaMat=bas({map:ctex(C.ofuda)});
  [[-33,61],[15,89]].forEach(function(q){CUR_GROUP=villageGroup;addCyl(0.07,1.5,woodM,q[0],0.6,q[1]+1.6);var m=addPlane(0.3,0.52,ofudaMat,q[0],1.0,q[1]+1.51,0,PI);var pl=pool(q[0],q[1]+0.4,2.6,0xffd27a,0.4);CUR_GROUP=null;OFUDA.push({mesh:m,pool:pl,x:q[0]+VX,z:q[1],got:false,path:true});});
  setRoute(TOWN_ROUTE);})();
 
+/* ストーリー2：家まで続く血の跡（足跡と血だまり）と、村の掲示板 */
+C.footprint=signCanvas(64,64,function(g,w,h){g.fillStyle='rgba(120,6,10,.92)';g.beginPath();g.ellipse(32,40,10,17,0,0,PI*2);g.fill();g.beginPath();g.ellipse(32,24,9,9,0,0,PI*2);g.fill();
+ [[22,8,3.6],[28,5,3],[33,4,2.8],[38,6,2.5],[42,10,2.2]].forEach(function(t){ell(g,t[0],t[1],t[2],t[2]*1.1,'rgba(120,6,10,.92)');});speckle(g,w,h,60,['rgba(60,0,4,.5)'],2);});
+C.bloodPool=signCanvas(128,128,function(g,w,h){splat(g,64,64,26,mulberry(5150),0.9);splat(g,40,80,10,mulberry(5151),0.85);});
+C.s2board=signCanvas(256,200,function(g,w,h){g.fillStyle='#5a4028';g.fillRect(0,0,w,h);g.fillStyle='#e6dcc4';g.fillRect(10,10,w-20,h-20);speckle(g,w,h,300,['rgba(110,80,40,.25)'],3);
+ txt(g,'村の掲示板',w/2,30,18,'#222',SERIF);
+ txt(g,'一、田んぼの目を 見てはならぬ',w/2,72,16,'#9a0a0a',SERIF);txt(g,'一、カカシに 近づいてはならぬ',w/2,108,16,'#9a0a0a',SERIF);txt(g,'一、帰り道は 血が導く',w/2,144,16,'#9a0a0a',SERIF);
+ g.fillStyle='rgba(120,0,0,.55)';g.fillRect(200,150,3,40);g.fillRect(60,160,2,28);});
+var bloodTrail=new THREE.Group();villageGroup.add(bloodTrail);bloodTrail.visible=false;
+(function trail(){setRoute(VROUTE);var R=mulberry(8080),fp=[],bp=[];var sEnd=RS[RS.length-2];
+ for(var s=sEnd,n=0;s>1.5;s-=0.85,n++){var p=pointAt(s),d=segDir(p.seg),dir=[-d[0],-d[1]],yaw=dirYaw(dir),r=[Math.cos(yaw),-Math.sin(yaw)],side=n%2?1:-1;
+  if(R()<0.12)continue;fp.push([p.x-VX+r[0]*side*0.16+(R()-0.5)*0.06,p.z+r[1]*side*0.16+(R()-0.5)*0.06,yaw+(R()-0.5)*0.25,0.9+R()*0.2]);}
+ for(var s2=sEnd;s2>2;s2-=4.5+R()*3){var q=pointAt(s2),dq=segDir(q.seg),rq=[dq[1],-dq[0]],lat=(R()-0.5)*2.2;bp.push([q.x-VX+rq[0]*lat,q.z+rq[1]*lat,R()*PI*2,0.5+R()*0.9]);}
+ for(var vi=1;vi<VROUTE_L.length-2;vi++){var c=VROUTE_L[vi];bp.push([c[0],c[1],R()*PI*2,1.4]);}
+ function inst(texc,list,size){var geo=new THREE.PlaneGeometry(size,size);geo.rotateX(-PI/2);var mat=phong({map:ctex(texc),transparent:true,depthWrite:false,emissive:0x220000,shininess:40,specular:0x330000,polygonOffset:true,polygonOffsetFactor:-2});
+  var im=new THREE.InstancedMesh(geo,mat,list.length),o=new THREE.Object3D();list.forEach(function(a,i){o.position.set(a[0],0.065,a[1]);o.rotation.set(0,a[2],0);o.scale.set(a[3],1,a[3]);o.updateMatrix();im.setMatrixAt(i,o.matrix);});bloodTrail.add(im);}
+ inst(C.footprint,fp,0.3);inst(C.bloodPool,bp,1.0);setRoute(TOWN_ROUTE);})();
+CUR_GROUP=villageGroup;
+var S2_BOARDS=[];
+[[2.9,5,-PI/2],[2.9,105,-PI/2]].forEach(function(b){addPlane(1.6,1.25,phong({map:ctex(C.s2board)}),b[0],1.45,b[1],0,b[2]);addCyl(0.05,1.3,woodM,b[0]+0.05,0.6,b[1]-0.65);addCyl(0.05,1.3,woodM,b[0]+0.05,0.6,b[1]+0.65);S2_BOARDS.push([b[0]+VX-1.4,b[1]]);});
+CUR_GROUP=null;
+
 /* ================= COLLISION ================= */
 var G={story:1,staticT:0,ofuda:0,state:'title',phase:0,locked:false,doorOpen:false,paid:false,stage:0,solved:[false,false,false],loops:0,checkpoint:'p1',f:{},timers:[],danger:0,time:0,deaths:0,start:0,light:true,env:'normal',echo:0};
 var IN_RECTS=[{x1:-8.7,x2:8.7,z1:12.6,z2:27.7},{x1:-1.2,x2:1.2,z1:10.9,z2:12.9,door:true}];
@@ -1318,7 +1340,7 @@ var BEARC=mk(512,420),BEARG=BEARC.getContext('2d'),bearTex=ctex(BEARC);
 function setupStory(n){G.story=n;if(n===2){[monster,monA1,monA2].forEach(function(m){m.geometry=new THREE.PlaneGeometry(3.8,3.12);m.material.map=bearTex;});}restGroup.visible=n===1;shrineGroup.visible=n===2;villageGroup.visible=n===2;intLight.intensity=n===1?1.6:0;
  if(n===2){setRoute(VROUTE);manager.visible=false;woman.visible=false;wallet.visible=false;}else setRoute(TOWN_ROUTE);
  doll.visible=dollRoad.visible=shrineGhost.visible=false;eyeIM.visible=false;$('loopInfo').style.display='none';}
-function s2Common(){commonStart();setGaze(0);G.eyeGrow=0;eyeIM.visible=false;doll.visible=false;dollRoad.visible=false;shrineGhost.visible=false;G.noLook=false;
+function s2Common(){commonStart();setGaze(0);G.gazeHold=0;bloodTrail.visible=false;G.eyeGrow=0;eyeIM.visible=false;doll.visible=false;dollRoad.visible=false;shrineGhost.visible=false;G.noLook=false;
  S2_LANTERNS.forEach(function(L){L.box.material.color.setHex(0xffc070);L.pool.visible=true;});OFUDA.forEach(function(o){o.mesh.visible=o.pool.visible=!o.got;});
  KAKASHI.forEach(function(k){k.g.rotation.set(0,0,0);k.g.position.y=0;});}
 var NOFUDA=5;
@@ -1330,7 +1352,7 @@ function startS21(){G.ofuda=0;G.s2loops=0;OFUDA.forEach(function(o){o.got=false;
  say([['','田んぼに囲まれた、山あいの小さな村。'],['','三日前に捨てたはずの、古いクマのぬいぐるみが……また、玄関の前に座っている。',3.4],['',isTouch?'（左スティックで移動／右側スワイプで視点）':'（WASDで移動／マウスドラッグで視点）',3.4]],null,3);}
 function pickDoll(){G.hasDoll=true;doll.visible=false;AU.giggle(0.05);startS22(false);}
 function startS22(retry,atNoLook){if(retry){s2Common();G.hasDoll=true;}G.phase=22;setEnv('normal');
- if(!retry){phaseCard('2-2','神社への道');toast('村はずれの神社に 納めてしまおう。<br>田んぼ道を、北の鳥居へ',5);}
+ if(!retry){phaseCard('2-2','神社への道');toast('村はずれの神社に 納めてしまおう。<br>田んぼ道を、北の鳥居へ',5);after(5.5,function(){if(G.phase===22)toast('道ばたに 村の掲示板がある。読んでおこう',4);});}
  setObj('村はずれの神社へ ぬいぐるみを納めに行く');
  if(retry&&!atNoLook){G.checkpoint='s2go';placePlayer(VX,2.5,PI);toast('……家の前に立っていた',3);}
  if(atNoLook){var p=pointAt(NOLOOK_S-3),d=segDir(p.seg);placePlayer(p.x,p.z,dirYaw(d));G.f.g1=G.f.road=1;G.checkpoint='s2a';toast('……「振り返るな」の手前に戻った',3);}}
@@ -1364,11 +1386,12 @@ function offerDoll(){G.f.offered=1;G.locked=true;doll.material.map=dollTex0;doll
   doll.material.map=dollTex1;S2_LANTERNS.forEach(function(L){L.box.material.color.setHex(0x220000);L.pool.visible=false;});
   flash('#a00',0.7);glitchFx();AU.scream(true);G.locked=false;startS24(false);},2.8);}
 function startS24(retry){if(retry){s2Common();G.hasDoll=false;placePlayer(VX,SZ+20.5,0);doll.material.map=dollTex1;doll.position.set(VX,1.03,SZ+24.2);doll.visible=true;S2_LANTERNS.forEach(function(L){L.box.material.color.setHex(0x220000);L.pool.visible=false;});toast('……社の前に戻ってきた（お札は保持）',3);}
- G.phase=24;G.checkpoint='s2c';setEnv('loop');shrineGhost.visible=false;G.eyeGrow=retry?0.6:0;eyeIM.visible=true;
+ G.phase=24;G.checkpoint='s2c';setEnv('loop');shrineGhost.visible=false;bloodTrail.visible=true;G.eyeGrow=retry?0.6:0;eyeIM.visible=true;
  M.x=VX;M.z=SZ+26.2;M.active=true;M.delay=retry?1.6:1.2;M.burstT=9;M.bursting=0;M.hist=[];setMonsterVisible(true);
  phaseCard('2-4','逃げ帰る');s2Info();updS2Obj();if(!retry)toast('逃げろ！！',2.5);
- after(4,function(){if(G.phase===24)toast('……田んぼから、何かが 生えてきている',3.5);});}
-function updS2Obj(){setObj(G.ofuda<NOFUDA?'逃げろ！ お札を'+NOFUDA+'枚集めないと 帰り道から抜け出せない（'+G.ofuda+'/'+NOFUDA+'）<br><span style="font-size:12px;color:#caa">道ばたの杭と、田んぼ道の奥にもある</span>':'お札が揃った！ 家の玄関へ走れ！');}
+ after(3,function(){if(G.phase===24)toast('……地面に、血の足跡が続いている。<br>血が、帰り道を導いている',4.5);});
+ after(9,function(){if(G.phase===24)toast('……田んぼから、何かが 生えてきている。<br>目を、合わせてはいけない',4);});}
+function updS2Obj(){setObj(G.ofuda<NOFUDA?'逃げろ！ お札を'+NOFUDA+'枚集めないと 帰り道から抜け出せない（'+G.ofuda+'/'+NOFUDA+'）<br><span style="font-size:12px;color:#caa">血の足跡が帰り道。お札は道ばたの杭と、田んぼ道の奥にもある</span>':'お札が揃った！ 家の玄関へ走れ！');}
 function takeOfuda(o){o.got=true;o.mesh.visible=false;o.pool.visible=false;G.ofuda++;AU.bell();s2Info();updS2Obj();M.bursting=0.8;AU.screech();toast('お札をはがした（'+G.ofuda+'/'+NOFUDA+'）'+(G.ofuda<NOFUDA?'':'<br>これで、帰り道が開く'),3.5);}
 function upS24(dt){if(G.ofuda<NOFUDA&&PROJ.seg===0&&PROJ.s<6&&PROJ.d<3){s2Warp();return;}upEyes(dt);}
 function s2Warp(){G.s2loops=(G.s2loops||0)+1;var tS=RS[8]-6,oldS=PROJ.s,mGap=Math.max(16,project(M.x,M.z).s-oldS);
@@ -1394,8 +1417,9 @@ function upEyes(dt){if(!eyeIM.visible)return;G.eyeGrow=Math.min(2,(G.eyeGrow||0)
   eyeObj.position.set(e.x,-0.3+(e.h+0.3)*sp+Math.sin(G.time*2+e.ph)*0.05,e.z);eyeObj.rotation.set(0,Math.atan2(dx,dz)+PI,Math.sin(G.time*1.5+e.ph)*0.15);var sc=e.sc*Math.max(0.001,sp);eyeObj.scale.set(sc,sc,sc);eyeObj.updateMatrix();eyeIM.setMatrixAt(i,eyeObj.matrix);
   if(sp>0.6&&dd<18*18&&dd>0.5){var d=Math.sqrt(dd),ey=e.h+0.25-1.6,dl=Math.hypot(d,ey);if((dx*fx+dz*fz+ey*fyv)/dl>0.955)cnt++;}}
  eyeIM.instanceMatrix.needsUpdate=true;
- var rate=Math.min(1,cnt/4);var g=G.gaze+(rate>0?rate*0.12*dt:-0.16*dt);setGaze(clamp(g,0,1));
- if(rate>0&&!G.f.gzMsg&&G.gaze>0.25){G.f.gzMsg=1;toast('……目を、合わせてはいけない',3);}
+ var rate=Math.min(1,cnt/4);if(rate>0)G.gazeHold=(G.gazeHold||0)+dt*rate;else G.gazeHold=Math.max(0,(G.gazeHold||0)-dt*1.5);
+ var g=G.gaze+(rate>0?(G.gazeHold>2.5?rate*0.04*dt:0):-0.16*dt);setGaze(clamp(g,0,1));
+ if(rate>0&&!G.f.gzMsg&&G.gazeHold>1.5){G.f.gzMsg=1;toast('……目を、合わせてはいけない',3);}
  if(G.gaze>0.6&&Math.random()<dt*0.8)AU.whisper(0.1);}
 function ending2(){setGaze(0);G.state='ending';M.active=false;showHUD(false);AU.set(AU.droneGain.gain,0,0.3);AU.set(AU.staticGain.gain,0);AU.set(AU.breathGain.gain,0);AU.clunk();
  $('fade').style.opacity=1;$('ending').classList.remove('hidden');var box=$('endText');box.innerHTML='';
@@ -1429,6 +1453,7 @@ addInter(HOME_DOOR[0],HOME_DOOR[1]+0.3,2.6,function(){return G.phase===21&&!G.ha
 addInter(VX,SZ+23.4,2.4,function(){return G.phase===23&&!G.f.offered?'ぬいぐるみを 賽銭箱に納める':null;},function(){offerDoll();});
 OFUDA.forEach(function(o){addInter(o.x,o.z,2.4,function(){return G.phase===24&&!o.got?'お札をはがす':null;},function(){takeOfuda(o);});});
 addInter(HOME_DOOR[0],HOME_DOOR[1]+0.2,2.6,function(){return G.phase===24?(G.ofuda>=NOFUDA?'玄関を開けて 逃げ込む':'自宅の玄関'):null;},function(){if(G.ofuda>=NOFUDA)ending2();else toast('お札が足りない……あと'+(NOFUDA-G.ofuda)+'枚',2.5);});
+S2_BOARDS.forEach(function(b){addInter(b[0],b[1],2.4,function(){return G.story===2&&G.phase>=21?'村の掲示板を読む':null;},function(){say([['村の掲示板','一、田んぼの目を 見てはならぬ',2.6],['村の掲示板','一、カカシに 近づいてはならぬ',2.6],['村の掲示板','一、帰り道は 血が導く',2.8]]);});});
 var curInter=null;
 function interact(){if(G.state!=='play'||G.locked)return;if(curInter)curInter.action();}
 
