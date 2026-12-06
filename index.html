@@ -109,6 +109,7 @@ button{font-family:inherit;touch-action:manipulation}
 <div id="vignette"></div>
 <div id="danger"></div>
 <div id="flash"></div>
+<div id="gazeDark" style="position:fixed;inset:0;pointer-events:none;background:#000;opacity:0"></div>
 
 <div id="hud">
   <div id="phaseLabel"></div>
@@ -208,8 +209,8 @@ scene.add(camera);
 
 var hemi=new THREE.HemisphereLight(0x3a4a6a,0x0a0a0a,0.62);scene.add(hemi);
 var amb=new THREE.AmbientLight(0x1a1e28,0.5);scene.add(amb);
-var spot=new THREE.SpotLight(0xfff1d6,1.7,26,0.55,0.55,1);
-spot.position.set(0.25,-0.25,0.1);camera.add(spot);spot.target.position.set(0,-0.1,-1);camera.add(spot.target);
+var spot=new THREE.SpotLight(0xfff1d6,2.0,28,0.62,0.5,1);
+spot.position.set(0.25,-0.25,0.1);camera.add(spot);spot.target.position.set(0,-0.34,-1);camera.add(spot.target);
 var intLight=new THREE.PointLight(0xfff0d8,1.6,24,1);intLight.position.set(0,2.9,20);scene.add(intLight);
 
 /* ================= CANVAS HELPERS ================= */
@@ -440,6 +441,7 @@ function drawScare(g,w,h,t,kind){
   g.strokeStyle='#020203';for(var i=0;i<80;i++){var x=rand(-s*.5,s*.5);if(Math.abs(x)<s*0.2&&Math.random()<.6)continue;g.lineWidth=rand(2,7);g.beginPath();g.moveTo(x,-s*.6);g.quadraticCurveTo(x+rand(-30,30),0,x+rand(-40,40),rand(0,s*.7));g.stroke();}
   g.restore();}
  else if(kind==='doll')drawScareDoll(g,w,h,t);
+ else if(kind==='kakashi')drawScareKakashi(g,w,h,t);
  else drawScareWoman(g,w,h,t);
  g.fillStyle='rgba(150,0,0,'+(0.06+Math.random()*0.14)+')';g.fillRect(0,0,w,h);
  for(var z=0;z<(t<0.3?6:3);z++){var y2=rand(0,h),h2=rand(4,30);g.drawImage(g.canvas,0,y2,w,h2,rand(-50,50),y2,w,h2);}
@@ -447,6 +449,19 @@ function drawScare(g,w,h,t,kind){
 
 
 /* ===== ストーリー2・追加演出用スプライト ===== */
+function drawScareKakashi(g,w,h,t){var lunge=t<0.2?lerp(0.4,1.05,t/0.2):1.05+(t-0.2)*0.1,s=Math.min(w,h)*lunge,j=Math.max(0,1.5-t)*16,R=mulberry(321);
+ g.save();g.translate(w/2+rand(-j,j),h*0.5+rand(-j,j));g.rotate(0.12+Math.sin(t*16)*0.03);
+ g.fillStyle='#8a7550';g.beginPath();g.moveTo(-s*0.42,-s*0.4);g.quadraticCurveTo(0,-s*0.5,s*0.42,-s*0.4);g.quadraticCurveTo(s*0.5,0,s*0.4,s*0.42);g.quadraticCurveTo(0,s*0.52,-s*0.4,s*0.42);g.quadraticCurveTo(-s*0.5,0,-s*0.42,-s*0.4);g.fill();
+ for(var i=0;i<900;i++){g.fillStyle='rgba(40,28,14,'+(R()*0.3)+')';g.fillRect((R()-0.5)*s*0.85,(R()-0.5)*s*0.85,s*0.004,s*0.02);}
+ g.fillStyle='#c4a860';for(var k=0;k<30;k++){g.save();g.translate((R()-0.5)*s,-s*0.42+R()*s*0.06);g.rotate((R()-0.5)*1.2);g.fillRect(0,0,s*0.006,-s*(0.05+R()*0.1));g.restore();}
+ g.strokeStyle='#120c08';g.lineWidth=s*0.018;g.beginPath();g.moveTo(-s*0.28,-s*0.2);g.lineTo(-s*0.18,-s*0.27);g.lineTo(-s*0.08,-s*0.2);g.moveTo(s*0.08,-s*0.2);g.lineTo(s*0.18,-s*0.27);g.lineTo(s*0.28,-s*0.2);g.stroke();
+ [-1,1].forEach(function(sd){var ex=sd*s*0.18,ey=-s*0.1;ell(g,ex,ey,s*0.07,s*0.06,'#0a0604');ell(g,ex,ey,s*0.05,s*0.035,'#eee6da');ell(g,ex+Math.sin(t*30+sd)*s*0.012,ey,s*0.018,s*0.018,'#000');g.strokeStyle='rgba(160,0,0,.7)';g.lineWidth=1;for(var v=0;v<5;v++){g.beginPath();g.moveTo(ex+Math.cos(v)*s*0.05,ey+Math.sin(v)*s*0.035);g.lineTo(ex+Math.cos(v)*s*0.025,ey+Math.sin(v)*s*0.017);g.stroke();}});
+ g.strokeStyle='#120c08';g.lineWidth=s*0.014;g.beginPath();g.arc(0,s*0.06,s*0.07,PI*1.1,PI*1.9);g.stroke();
+ var mo=Math.min(1,t*3);g.fillStyle='#0d0503';g.beginPath();g.moveTo(-s*0.26,s*0.2);g.quadraticCurveTo(0,s*0.16,s*0.26,s*0.2);g.quadraticCurveTo(0,s*(0.26+mo*0.12),-s*0.26,s*0.2);g.fill();
+ g.strokeStyle='#d8c49a';g.lineWidth=s*0.006;for(var q=0;q<9;q++){var qx=-s*0.22+q*s*0.055;g.beginPath();g.moveTo(qx,s*0.17);g.lineTo(qx+s*0.01,s*(0.24+mo*0.08));g.stroke();}
+ for(var b=0;b<6;b++)splat(g,(R()-0.5)*s*0.6,(R()-0.2)*s*0.6,s*(0.01+R()*0.025),mulberry(b*13+3),0.8);
+ g.restore();}
+
 function drawDoll(v){var c=mk(256,256),g=c.getContext('2d'),cx=128,R=mulberry(v?9:8);
  var fur=v?'#5e3f2a':'#86623f',pale='#b39572',dk='#3a2416';
  ell(g,cx-46,236,26,18,fur);ell(g,cx+46,236,26,18,fur);ell(g,cx-46,238,14,10,pale);ell(g,cx+46,238,14,10,pale);
@@ -594,6 +609,7 @@ AU.ringOnce=function(v){for(var k=0;k<12;k++)this.tone(k%2?1320:880,0.07,'square
 AU.hiss=function(){this.nz(0.7,0.55,'highpass',2400,0.7);this.tone(620,0.55,'sawtooth',0.16,0.08,1300,this.dist);this.tone(900,0.35,'sawtooth',0.1,0.3,500,this.dist);};
 AU.rumble=function(){this.tone(36,3.2,'sine',0.45,0,28);this.nz(2.8,0.22,'lowpass',140,1,0,0.8);};
 AU.staticBurst=function(){this.nz(0.75,0.5,'highpass',1400,0.5);this.nz(0.75,0.25,'bandpass',600,0.6);};
+AU.frog=function(v){var f=rand(140,200),n=2+((Math.random()*3)|0);for(var k=0;k<n;k++){this.tone(f,0.09,'square',v,k*0.13,f*0.7);}};
 AU.giggle=function(v){for(var k=0;k<7;k++){this.tone(rand(820,1180),0.07,'triangle',v,k*0.1,rand(700,1300));}};
 AU.bell=function(){for(var r=0;r<3;r++){this.tone(2380,0.6,'sine',0.07,r*0.14);this.tone(3150,0.45,'sine',0.05,r*0.14+0.02);this.tone(3720,0.3,'sine',0.04,r*0.14+0.04);}};
 AU.crack=function(v){this.nz(0.04,v,'highpass',2500,1);this.tone(180,0.05,'square',v*0.5,0.01,60);this.nz(0.06,v*0.8,'bandpass',900,3,0.03);};
@@ -601,7 +617,7 @@ AU.ringStart=function(){var s=this;this.ringStop();this.ringOnce();this.ringIv=s
 AU.ringStop=function(){if(this.ringIv){clearInterval(this.ringIv);this.ringIv=null;}};
 
 /* ================= WORLD BUILD ================= */
-function lam(o){return new THREE.MeshLambertMaterial(o);}
+function lam(o){o.shininess=0;o.specular=0x000000;return new THREE.MeshPhongMaterial(o);}
 function bas(o){return new THREE.MeshBasicMaterial(o);}
 var CUR_GROUP=null;
 function addBox(w,h,d,mat,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);(CUR_GROUP||scene).add(m);return m;}
@@ -885,13 +901,6 @@ var doll=billboard(dollTex0,0.55,0.55,6,0.28,-121,{color:0xc8c0b8});doll.visible
 var dollRoad=billboard(dollTex0,0.55,0.55,0,0.28,0,{color:0x9a948e});dollRoad.visible=false;
 var KIMC=mk(256,512),KIMG=KIMC.getContext('2d'),kimTex=ctex(KIMC);drawKimonoBody(KIMG,128,0,null,1);kimTex.needsUpdate=true;
 var shrineGhost=billboard(kimTex,1.0,2.0,0,1.0,25.3,{color:0xd8d8e0});shrineGhost.visible=false;
-/* お札（帰り道の塀に3枚） */
-var OFUDA=[];var ofudaMat=bas({map:ctex(C.ofuda)});
-[62,124,184].forEach(function(s0){for(var o=0;o<14;o++){var s=s0+(o%2?1:-1)*Math.ceil(o/2);var p=pointAt(s),d=segDir(p.seg),y=dirYaw(d),r=[Math.cos(y),-Math.sin(y)];
- for(var sd=-1;sd<=1;sd+=2){var wx=p.x+r[0]*sd*3.5,wz=p.z+r[1]*sd*3.5;if(gget(wx,wz)!==0||gget(p.x+r[0]*sd*2.5,p.z+r[1]*sd*2.5)!==1)continue;var near=false;HOUSE_SLOTS.forEach(function(h){if(Math.hypot(h.ex-(p.x+r[0]*sd*3),h.ez-(p.z+r[1]*sd*3))<5)near=true;});if(near)continue;
-  var mx=p.x+r[0]*sd*2.86,mz=p.z+r[1]*sd*2.86;var m=addPlane(0.34,0.6,ofudaMat,mx,1.35,mz,0,Math.atan2(-r[0]*sd,-r[1]*sd));var pl=pool(p.x+r[0]*sd*2.2,p.z+r[1]*sd*2.2,2.6,0xffd27a,0.4);
-  OFUDA.push({mesh:m,pool:pl,x:p.x+r[0]*sd*1.9,z:p.z+r[1]*sd*1.9,got:false});return;}}});
-
 /* ストーリー1・戻り道の怪異：野良猫・巨大な目 */
 var catTex0=ctex(drawCat(0)),catTex1=ctex(drawCat(1));
 var CAT_P=(function(){var p=pointAt(190),d=segDir(p.seg),y=dirYaw(d);return{x:p.x+Math.cos(y)*2.1,z:p.z-Math.sin(y)*2.1};})();
@@ -900,12 +909,118 @@ var EYEC=mk(256,256),EYEG=EYEC.getContext('2d'),eyeTex=ctex(EYEC);
 var EYE=(function(){for(var s=128;s>96;s--){var p=pointAt(s),d=segDir(p.seg),y=dirYaw(d),r=[Math.cos(y),-Math.sin(y)];for(var sd=-1;sd<=1;sd+=2){var ok=true;for(var l=3.6;l<=8;l+=0.5)for(var a=-2;a<=2;a++)if(gget(p.x+r[0]*sd*l+d[0]*a,p.z+r[1]*sd*l+d[1]*a)!==0)ok=false;HOUSE_SLOTS.forEach(function(h){if(Math.hypot(h.hx-(p.x+r[0]*sd*5.5),h.hz-(p.z+r[1]*sd*5.5))<8)ok=false;});if(ok)return{x:p.x+r[0]*sd*5.2,z:p.z+r[1]*sd*5.2,s:s};}}return{x:10,z:-50,s:115};})();
 var bigEye=billboard(eyeTex,3.4,3.4,EYE.x,0.4,EYE.z,{color:0xbbbbbb,alphaTest:0.05});bigEye.visible=false;
 
+
+/* =====================================================================
+   ストーリー2専用ステージ：田んぼの村（町から遠く離れた場所 VX に配置）
+   ===================================================================== */
+var VX=400,SZ=109;
+var VROUTE_L=[[0,-1],[0,20],[-24,20],[-24,48],[8,48],[8,76],[-14,76],[-14,100],[0,100],[0,108],[0,121]];
+var VROUTE=VROUTE_L.map(function(p){return[p[0]+VX,p[1]];});
+var TOWN_ROUTE=ROUTE;
+function setRoute(list){ROUTE=list;RS=[0];for(var i=1;i<ROUTE.length;i++)RS.push(RS[i-1]+Math.hypot(ROUTE[i][0]-ROUTE[i-1][0],ROUTE[i][1]-ROUTE[i-1][1]));ROUTE_LEN=RS[RS.length-1];}
+C.dirt=signCanvas(256,256,function(g,w,h){g.fillStyle='#5a4632';g.fillRect(0,0,w,h);speckle(g,w,h,7000,['#4a3828','#6a5440','#3e3022','#77624a','#544030'],2.5);
+ g.strokeStyle='rgba(40,28,18,.55)';g.lineWidth=10;g.beginPath();g.moveTo(70,0);g.lineTo(74,256);g.moveTo(186,0);g.lineTo(182,256);g.stroke();
+ for(var i=0;i<60;i++){ell(g,rand(0,w),rand(0,h),rand(1,3),rand(1,2.5),'#8a8070');}});
+C.paddy=signCanvas(256,256,function(g,w,h){var gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#1b2117');gr.addColorStop(1,'#151a13');g.fillStyle=gr;g.fillRect(0,0,w,h);speckle(g,w,h,2500,['#20281b','#12160f','#262a1c'],3);
+ for(var y=8;y<h;y+=16)for(var x=6;x<w;x+=14){g.strokeStyle='rgba(120,130,60,'+rand(.35,.7)+')';g.lineWidth=1.3;for(var k=0;k<4;k++){g.beginPath();g.moveTo(x,y);g.lineTo(x+rand(-3,3),y-rand(3,7));g.stroke();}}
+ g.fillStyle='rgba(70,58,40,.9)';g.fillRect(0,0,w,5);g.fillRect(0,0,5,h);});
+C.weed=signCanvas(64,64,function(g,w,h){g.clearRect(0,0,w,h);for(var i=0;i<14;i++){var x=rand(8,56);g.strokeStyle=['#3c5a28','#4a6a2e','#2e4620','#5a6a30'][i%4];g.lineWidth=rand(1.5,3);g.beginPath();g.moveTo(x,64);g.quadraticCurveTo(x+rand(-8,8),rand(30,46),x+rand(-14,14),rand(4,26));g.stroke();}});
+C.plaster=signCanvas(256,128,function(g,w,h){g.fillStyle='#bdb3a0';g.fillRect(0,0,w,h);speckle(g,w,h,1500,['rgba(0,0,0,.07)','rgba(90,70,40,.1)'],3);g.fillStyle='#3a2a1c';g.fillRect(0,0,w,8);g.fillRect(0,h-22,w,22);for(var x=0;x<=w;x+=64)g.fillRect(x,0,8,h);g.fillRect(0,56,w,6);});
+C.shoji=signCanvas(128,96,function(g,w,h){g.fillStyle='#f0d7a0';g.fillRect(0,0,w,h);g.strokeStyle='#4a3420';g.lineWidth=3;g.strokeRect(1,1,w-2,h-2);for(var x=0;x<w;x+=16){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}for(var y=0;y<h;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}});
+C.genkan=signCanvas(128,128,function(g,w,h){g.fillStyle='#2a1e14';g.fillRect(0,0,w,h);g.fillStyle='rgba(255,210,140,.55)';for(var x=6;x<w/2-4;x+=12)for(var y=8;y<h-8;y+=14)g.fillRect(x,y,8,10);for(var x2=w/2+6;x2<w-4;x2+=12)for(var y2=8;y2<h-8;y2+=14)g.fillRect(x2,y2,8,10);g.fillStyle='#120c08';g.fillRect(w/2-2,0,4,h);});
+C.kakashiFace=signCanvas(128,128,function(g,w,h){g.fillStyle='#a8916a';g.fillRect(0,0,w,h);speckle(g,w,h,1500,['#8c7650','#bba478','#7a6644'],2);g.strokeStyle='rgba(60,45,25,.5)';for(var i=0;i<w;i+=6){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();}
+ txt(g,'へ',38,46,30,'#151010',SERIF);txt(g,'へ',90,46,30,'#151010',SERIF);txt(g,'の',38,62,22,'#151010',SERIF);txt(g,'の',90,62,22,'#151010',SERIF);txt(g,'も',64,80,28,'#151010',SERIF);txt(g,'へ',64,104,34,'#151010',SERIF);txt(g,'じ',96,104,22,'#151010',SERIF);});
+C.vEye=signCanvas(64,128,function(g,w,h){var st=g.createLinearGradient(0,60,0,128);st.addColorStop(0,'#6a3030');st.addColorStop(1,'#2a1810');g.fillStyle=st;g.beginPath();g.moveTo(26,50);g.quadraticCurveTo(22,100,18,128);g.lineTo(46,128);g.quadraticCurveTo(42,100,38,50);g.fill();
+ ell(g,32,34,28,28,'#e9e1d4');g.strokeStyle='rgba(170,20,20,.75)';for(var v=0;v<10;v++){var a=v/10*PI*2;g.lineWidth=1;g.beginPath();g.moveTo(32+Math.cos(a)*27,34+Math.sin(a)*27);g.lineTo(32+Math.cos(a+0.3)*14,34+Math.sin(a+0.3)*14);g.stroke();}
+ ell(g,32,34,12,12,'#4a1e0c');ell(g,32,34,6,6,'#000');ell(g,28,30,2.5,2,'#fff');});
+
+var villageGroup=new THREE.Group();villageGroup.position.set(VX,0,0);scene.add(villageGroup);villageGroup.visible=false;
+function phong(o){o.shininess=o.shininess||0;o.specular=o.specular||0x000000;return new THREE.MeshPhongMaterial(o);}
+CUR_GROUP=villageGroup;
+/* 地面：まわりの草地と、田んぼ */
+addPlane(360,360,phong({map:tex(C.grass,70,70)}),-5,-0.32,60,-PI/2);
+addPlane(130,180,phong({map:tex(C.paddy,30,42),shininess:40,specular:0x1a2430}),-5,-0.25,60,-PI/2);
+/* 歩ける場所（1mグリッド） */
+var VGX0=-70,VGZ0=-30,VGW=130,VGD=180,VGRID=new Uint8Array(VGW*VGD);
+function vset(r,t){for(var x=r[0];x<r[1];x++)for(var z=r[2];z<r[3];z++){var i=x-VGX0,j=z-VGZ0;if(i>=0&&i<VGW&&j>=0&&j<VGD)VGRID[j*VGW+i]=t;}}
+function vget(lx,lz){var i=Math.floor(lx)-VGX0,j=Math.floor(lz)-VGZ0;if(i<0||i>=VGW||j<0||j>=VGD)return 0;return VGRID[j*VGW+i];}
+var VROADS=[[-2,2,-1,22],[-26,2,18,22],[-26,-22,18,50],[-26,10,46,50],[6,10,46,78],[-16,10,74,78],[-16,-12,74,102],[-16,2,98,102],[-2,2,98,110]];
+var VPATHS=[[-38,-26,33,35],[-4,-2,78,90]];
+var VYARD=[-5,5,-2,3];
+VROADS.forEach(function(r){vset(r,1);});VPATHS.forEach(function(r){vset(r,2);});vset(VYARD,3);
+var dirtMat=phong({map:tex(C.dirt,1,1)});
+function dirtBox(r,col){var w=r[1]-r[0],d=r[3]-r[2];var m=phong({map:tex(C.dirt,Math.max(1,w/4),Math.max(1,d/4)),color:col||0xffffff});addBox(w,0.3,d,m,(r[0]+r[1])/2,-0.1,(r[2]+r[3])/2);}
+VROADS.forEach(function(r){dirtBox(r);});VPATHS.forEach(function(r){dirtBox(r,0x8a8070);});dirtBox(VYARD,0xb0a090);
+addBox(22,0.3,34,phong({map:tex(C.dirt,5,8),color:0x777066}),0,-0.2,125);
+/* 道端の雑草（インスタンス描画） */
+(function weeds(){var pts=[],R=mulberry(4242);
+ for(var j=0;j<VGD;j++)for(var i=0;i<VGW;i++){if(!VGRID[j*VGW+i])continue;var lx=VGX0+i,lz=VGZ0+j;var nb=[[1,0],[-1,0],[0,1],[0,-1]];for(var k=0;k<4;k++){var ni=i+nb[k][0],nj=j+nb[k][1];var open=ni>=0&&ni<VGW&&nj>=0&&nj<VGD&&VGRID[nj*VGW+ni];if(open)continue;if(R()<0.35)continue;
+  var ex=lx+0.5+nb[k][0]*(0.45+R()*0.25)+(nb[k][1]?R()-0.5:0),ez=lz+0.5+nb[k][1]*(0.45+R()*0.25)+(nb[k][0]?R()-0.5:0);pts.push([ex,ez,0.5+R()*0.5,R()*PI]);}}
+ var geo=new THREE.PlaneGeometry(0.7,0.55);geo.translate(0,0.27,0);var mat=phong({map:ctex(C.weed),transparent:true,alphaTest:0.4,side:THREE.DoubleSide});
+ [0,PI/2].forEach(function(rot){var im=new THREE.InstancedMesh(geo,mat,pts.length);var o=new THREE.Object3D();pts.forEach(function(p,n){o.position.set(p[0],0.04,p[1]);o.rotation.set(0,p[3]+rot,0);o.scale.set(p[2],p[2],p[2]);o.updateMatrix();im.setMatrixAt(n,o.matrix);});villageGroup.add(im);});})();
+/* 田舎の一軒家 */
+var tileMat=phong({color:0x262a30,shininess:20,specular:0x222222}),woodM=phong({color:0x3a2818}),hedgeM=phong({color:0x14240f});
+function farmhouse(cx,cz,rot,opt){opt=opt||{};var g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=rot;villageGroup.add(g);var prev=CUR_GROUP;CUR_GROUP=g;
+ var pl=phong({map:tex(C.plaster,3,1)});addBox(10,3,7,pl,0,1.5,0);
+ var r1=addBox(11.4,0.25,4.6,tileMat,0,3.9,1.75);r1.rotation.x=0.52;var r2=addBox(11.4,0.25,4.6,tileMat,0,3.9,-1.75);r2.rotation.x=-0.52;addBox(11.6,0.3,0.4,phong({color:0x15181c}),0,5.0,0);
+ addBox(10.6,0.15,1.4,woodM,0,0.45,4.1);addBox(10.6,0.12,1.6,tileMat,0,3.0,4.25);
+ for(var px=-5;px<=5;px+=2.5)addCyl(0.08,2.6,woodM,px,1.6,4.7);
+ var lit=opt.lit;var shM=bas({map:ctex(C.shoji),color:lit?0xffffff:0x2a2620});addPlane(2.6,1.7,shM,-3,1.6,3.52);addPlane(2.6,1.7,shM,3.2,1.6,3.52);
+ g.userData.door=addPlane(1.8,2.2,bas({map:ctex(C.genkan),color:opt.doorLit?0xffffff:0x555555}),0,1.1,3.52);
+ if(lit){var pp=pool(0,5.6,6,0xffc880,0.35);}
+ if(opt.hedge){addBox(0.6,1.2,7,hedgeM,-5.8,0.6,7.4);addBox(0.6,1.2,7,hedgeM,5.8,0.6,7.4);addBox(3.6,1.2,0.6,hedgeM,-3.9,0.6,10.8);addBox(3.6,1.2,0.6,hedgeM,3.9,0.6,10.8);
+  var gm=phong({map:ctex(C.gate),transparent:true,alphaTest:0.3,side:THREE.DoubleSide});addPlane(4.2,1.2,gm,0,0.6,10.8);addBox(1.2,0.4,10,phong({map:tex(C.dirt,1,2),color:0x998877}),0,-0.08,7.2);}
+ CUR_GROUP=prev;return g;}
+var homeHouse=farmhouse(0,-6,0,{lit:true,doorLit:true});
+addBox(0.6,1.2,6,hedgeM,-5.6,0.6,0.3);addBox(0.6,1.2,6,hedgeM,5.6,0.6,0.3);addBox(3,1.2,0.6,hedgeM,-4,0.6,3.3);addBox(3,1.2,0.6,hedgeM,4,0.6,3.3);
+farmhouse(-14,6,0,{lit:true,hedge:true});farmhouse(24,62,-PI/2,{lit:false,hedge:true});farmhouse(-30,88,PI/2,{lit:true,hedge:true});
+/* 裸電球の街灯（曲がり角だけ） */
+var VLAMPS=[];
+for(var vi=1;vi<VROUTE_L.length-2;vi++){var a=VROUTE_L[vi-1],b=VROUTE_L[vi],c=VROUTE_L[vi+1];var di=[Math.sign(b[0]-a[0]),Math.sign(b[1]-a[1])],dout=[Math.sign(c[0]-b[0]),Math.sign(c[1]-b[1])];var lx=b[0]+(di[0]-dout[0])*2.8,lz=b[1]+(di[1]-dout[1])*2.8;
+ addCyl(0.1,5,woodM,lx,2.3,lz);addBox(0.9,0.08,0.08,woodM,lx-(di[0]-dout[0])*0.4,4.5,lz-(di[1]-dout[1])*0.4);var hd=addBox(0.2,0.2,0.2,bas({color:0xffe2a0}),lx-(di[0]-dout[0])*0.8,4.35,lz-(di[1]-dout[1])*0.8);var pl2=pool(b[0]+(di[0]-dout[0])*0.8,b[1]+(di[1]-dout[1])*0.8,8,0xffd690,0.5);
+ LAMPS.push({x:lx+VX,z:lz,s:0,red:false,head:hd,pool:pl2,off:0,setOn:function(on){this.head.material.color.setHex(on?0xffe2a0:0x222222);this.pool.visible=on;}});}
+var homeLamp=addBox(0.25,0.12,0.15,bas({color:0xffe8b0}),0,2.5,-2.4);pool(0,0.5,5,0xffd8a0,0.45);
+/* 山と森 */
+CUR_GROUP=null;
+var vmt=bas({color:0x05060a,fog:false});[[-120,60,70,45],[110,40,60,38],[0,250,90,50],[-60,-120,80,40],[80,-110,70,36],[150,170,60,40],[-150,190,70,44]].forEach(function(m){var mm=new THREE.Mesh(new THREE.ConeGeometry(m[2],m[3],7),vmt);mm.position.set(m[0],m[3]/2-2,m[1]);villageGroup.add(mm);});
+CUR_GROUP=villageGroup;
+(function forest(){var R=mulberry(99);for(var i=0;i<90;i++){var a=R()*PI*2,d=80+R()*40;var x=Math.cos(a)*d-5,z=Math.sin(a)*d*1.2+60;var t=new THREE.Mesh(new THREE.ConeGeometry(1.5+R(),6+R()*4,6),phong({color:0x0c140c}));t.position.set(x,2.6,z);villageGroup.add(t);}})();
+/* カカシ */
+var KAKASHI=[];
+function kakashi(lx,lz){var g=new THREE.Group();g.position.set(lx,0,lz);villageGroup.add(g);var prev=CUR_GROUP;CUR_GROUP=g;
+ var w=phong({color:0x4a3626});addCyl(0.06,2.5,w,0,1.0,0);addBox(1.9,0.08,0.08,w,0,1.75,0);
+ var cloth=phong({map:tex(C.dirt,1,1),color:0x6a5a7a,side:THREE.DoubleSide});addPlane(1.0,1.0,cloth,0,1.35,0.06);addPlane(0.6,0.5,cloth,-0.7,1.55,0.05);addPlane(0.6,0.5,cloth,0.7,1.55,0.05);
+ var hm=phong({map:tex(C.dirt,1,1),color:0xb09a70});var fm=phong({map:ctex(C.kakashiFace)});var head=addBox(0.55,0.6,0.45,[hm,hm,hm,hm,fm,hm],0,2.2,0);
+ var hat=new THREE.Mesh(new THREE.ConeGeometry(0.6,0.3,10),phong({color:0x9a8550}));hat.position.set(0,2.62,0);g.add(hat);
+ for(var s=0;s<6;s++){var st=addBox(0.03,0.25,0.03,phong({color:0xc2a860}),rand(-0.85,0.85),1.62,0.05);st.rotation.z=rand(-0.5,0.5);}
+ CUR_GROUP=prev;var k={g:g,head:head,x:lx+VX,z:lz,tw:0};KAKASHI.push(k);return k;}
+(function placeKakashi(){for(var si=1;si<=8;si++){var a=VROUTE_L[si],b=VROUTE_L[si+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<12)continue;var d=[(b[0]-a[0])/L,(b[1]-a[1])/L],r=[d[1],-d[0]],sd=si%2?1:-1;
+  [0.5].concat(L>26?[0.22]:[]).forEach(function(t,n){var s2=n?-sd:sd;var x=a[0]+d[0]*L*t+r[0]*s2*3.4,z=a[1]+d[1]*L*t+r[1]*s2*3.4;if(vget(x,z)===0)kakashi(x,z);});}
+ kakashi(-39.6,34);kakashi(-3,91.9);})();
+/* 田んぼから生える目玉 */
+var VEYE=[];var eyeIM=null;
+(function eyes(){setRoute(VROUTE);var R=mulberry(2024);var tries=0;while(VEYE.length<720&&tries<40000){tries++;var lx=-62+R()*112,lz=-25+R()*160;if(vget(lx,lz)!==0||vget(lx+0.8,lz)!==0||vget(lx-0.8,lz)!==0||vget(lx,lz+0.8)!==0||vget(lx,lz-0.8)!==0)continue;if(lx>-12&&lx<12&&lz>106)continue;if(Math.hypot(lx,lz+6)<9||Math.hypot(lx+14,lz-6)<9||Math.hypot(lx-24,lz-62)<9||Math.hypot(lx+30,lz-88)<9)continue;var near=false;for(var k=0;k<KAKASHI.length;k++)if(Math.hypot(KAKASHI[k].x-VX-lx,KAKASHI[k].z-lz)<1.2)near=true;if(near)continue;
+  var pr=project(lx+VX,lz);if(pr.d>15)continue;VEYE.push({x:lx+VX,z:lz,h:0.2+R()*0.5,sc:0.55+R()*0.6,del:R()*0.8,ph:R()*6});}
+ var geo=new THREE.PlaneGeometry(0.5,1.0);geo.translate(0,0.5,0);eyeIM=new THREE.InstancedMesh(geo,bas({map:ctex(C.vEye),transparent:true,alphaTest:0.3,side:THREE.DoubleSide,color:0xbbbbbb}),VEYE.length);eyeIM.frustumCulled=false;scene.add(eyeIM);eyeIM.visible=false;setRoute(TOWN_ROUTE);})();
+CUR_GROUP=null;
+/* 神社をこの村の北に移す */
+shrineGroup.position.set(VX,0,SZ);
+var SHRINE_W={x1:VX-5.4,x2:VX+5.4,z1:SZ-1.6,z2:SZ+25.6};
+/* お札（道ばたの杭に3枚） */
+var OFUDA=[];var ofudaMat=bas({map:ctex(C.ofuda)});
+(function ofuda(){setRoute(VROUTE);[48,100,150].forEach(function(s0){for(var o=0;o<20;o++){var s=s0+(o%2?1:-1)*Math.ceil(o/2);var p=pointAt(s),d=segDir(p.seg),r=[d[1],-d[0]];
+  for(var sd=-1;sd<=1;sd+=2){var lx=p.x-VX+r[0]*sd*2.6,lz=p.z+r[1]*sd*2.6;if(vget(lx,lz)!==0)continue;var ok=true;KAKASHI.forEach(function(k){if(Math.hypot(k.x-VX-lx,k.z-lz)<6)ok=false;});if(!ok)continue;
+   CUR_GROUP=villageGroup;addCyl(0.07,1.5,woodM,lx,0.6,lz);var m=addPlane(0.3,0.52,ofudaMat,lx-r[0]*sd*0.09,1.0,lz-r[1]*sd*0.09,0,Math.atan2(-r[0]*sd,-r[1]*sd));var pl=pool(lx-r[0]*sd*1.0,lz-r[1]*sd*1.0,2.6,0xffd27a,0.4);CUR_GROUP=null;
+   OFUDA.push({mesh:m,pool:pl,x:p.x+r[0]*sd*1.4,z:p.z+r[1]*sd*1.4,got:false});return;}}});setRoute(TOWN_ROUTE);})();
+
 /* ================= COLLISION ================= */
 var G={story:1,staticT:0,ofuda:0,state:'title',phase:0,locked:false,doorOpen:false,paid:false,stage:0,solved:[false,false,false],loops:0,checkpoint:'p1',f:{},timers:[],danger:0,time:0,deaths:0,start:0,light:true,env:'normal',echo:0};
 var IN_RECTS=[{x1:-8.7,x2:8.7,z1:12.6,z2:27.7},{x1:-1.2,x2:1.2,z1:10.9,z2:12.9,door:true}];
 var OBS=[[-8.2,24,.65],[-7,24,.65],[-5.8,24,.65],[-4.6,24,.65],[-3.6,24,.65],[-3.35,25.2,.5],[-3.35,26.3,.5],[-3.35,27.4,.5],[8.3,25.5,1.2],[VEND[0],VEND[1],.8],[SIGN[0],SIGN[1],.3],[BOOTH[0],BOOTH[1],.8]];
 TABLES.forEach(function(t){OBS.push([t[0],t[1],1.25]);});
 function walkable(x,z){
+ if(G.story===2){var W=SHRINE_W;if(x>=W.x1&&x<=W.x2&&z>=W.z1&&z<=W.z2){for(var q=0;q<S2_OBS.length;q++){var o2=S2_OBS[q],ex=x-o2[0]-VX,ez=z-o2[1]-SZ;if(ex*ex+ez*ez<o2[2]*o2[2])return false;}return true;}
+  var lx=x-VX,mm=0.28;return !!(vget(lx-mm,z-mm)&&vget(lx+mm,z-mm)&&vget(lx-mm,z+mm)&&vget(lx+mm,z+mm));}
  if(z>=11.3){var ok=false,RR=G.story===2?SHRINE_RECTS:IN_RECTS;for(var i=0;i<RR.length;i++){var r=RR[i];if(r.door&&!G.doorOpen)continue;if(x>=r.x1&&x<=r.x2&&z>=r.z1&&z<=r.z2){ok=true;break;}}if(!ok)return false;}
  else{var m=0.28;if(!gget(x-m,z-m)||!gget(x+m,z-m)||!gget(x-m,z+m)||!gget(x+m,z+m))return false;}
  for(var j=0;j<OBS.length;j++){var o=OBS[j];if(G.story!==1&&o[1]>11)continue;var dx=x-o[0],dz=z-o[1];if(dx*dx+dz*dz<o[2]*o[2])return false;}
@@ -1063,64 +1178,85 @@ function upPhase4(dt){var f=G.f,s=PROJ.s;
  if(!f.stat&&s<74){f.stat=1;G.staticT=0.75;AU.staticBurst();var fx2=-Math.sin(P.yaw),fz2=-Math.cos(P.yaw);runner.position.set(P.x+fx2*2.4,0.85,P.z+fz2*2.4);runner.visible=true;after(0.3,function(){runner.visible=false;});}
  if(!f.inside&&P.z>12.6){f.inside=1;G.checkpoint='p4reg';toast('店内に戻った。<br>……レジの横に、あの女が また立っている',4);}}
 
-/* ================= ストーリー2：ぬいぐるみ供養 ================= */
-function setupStory(n){G.story=n;restGroup.visible=n===1;shrineGroup.visible=n===2;intLight.intensity=n===1?1.6:0;
- if(n!==1){manager.visible=false;woman.visible=false;wallet.visible=false;}
- doll.visible=dollRoad.visible=shrineGhost.visible=false;OFUDA.forEach(function(o){o.mesh.visible=o.pool.visible=n===2;});
- $('loopInfo').style.display='none';}
-function s2Common(){commonStart();setDoor(true,true);setAnomalies();doll.visible=false;dollRoad.visible=false;shrineGhost.visible=false;G.noLook=false;
- S2_LANTERNS.forEach(function(L){L.box.material.color.setHex(0xffc070);L.pool.visible=true;});OFUDA.forEach(function(o){o.mesh.visible=o.pool.visible=!o.got;});}
+/* ================= ストーリー2：ぬいぐるみ供養（田んぼの村） ================= */
+function setupStory(n){G.story=n;restGroup.visible=n===1;shrineGroup.visible=n===2;villageGroup.visible=n===2;intLight.intensity=n===1?1.6:0;
+ if(n===2){setRoute(VROUTE);manager.visible=false;woman.visible=false;wallet.visible=false;}else setRoute(TOWN_ROUTE);
+ doll.visible=dollRoad.visible=shrineGhost.visible=false;eyeIM.visible=false;$('loopInfo').style.display='none';}
+function s2Common(){commonStart();setGaze(0);G.eyeGrow=0;eyeIM.visible=false;doll.visible=false;dollRoad.visible=false;shrineGhost.visible=false;G.noLook=false;
+ S2_LANTERNS.forEach(function(L){L.box.material.color.setHex(0xffc070);L.pool.visible=true;});OFUDA.forEach(function(o){o.mesh.visible=o.pool.visible=!o.got;});
+ KAKASHI.forEach(function(k){k.g.rotation.set(0,0,0);k.g.position.y=0;});}
 function s2Info(){var s='';for(var i=0;i<3;i++)s+=i<G.ofuda?'●':'○';$('loopInfo').style.display='block';$('loopInfo').textContent='お札 '+s+' '+G.ofuda+'/3';}
-
+var HOME_DOOR=[VX,-2.2];
 function startS21(){G.ofuda=0;OFUDA.forEach(function(o){o.got=false;});s2Common();G.phase=21;G.checkpoint='s2go';G.hasDoll=false;setEnv('normal');
- placePlayer(6,-113.5,0);faceTo(6,-121);doll.material.map=dollTex0;doll.position.set(6,0.28,-121.2);doll.visible=true;
+ placePlayer(VX,2.5,0);faceTo(VX,-3);doll.material.map=dollTex0;doll.position.set(VX+0.3,0.28,-1.9);doll.visible=true;
  phaseCard('2-1','捨てられないぬいぐるみ');setObj('玄関の前に置かれた ぬいぐるみを調べる');
- say([['','三日前に捨てたはずの、古いクマのぬいぐるみ。'],['','……また、玄関の前に座っている。'],['',isTouch?'（左スティックで移動／右側スワイプで視点）':'（WASDで移動／マウスドラッグで視点）',3.4]],null,3);}
+ say([['','田んぼに囲まれた、山あいの小さな村。'],['','三日前に捨てたはずの、古いクマのぬいぐるみが……また、玄関の前に座っている。',3.4],['',isTouch?'（左スティックで移動／右側スワイプで視点）':'（WASDで移動／マウスドラッグで視点）',3.4]],null,3);}
 function pickDoll(){G.hasDoll=true;doll.visible=false;AU.giggle(0.05);startS22(false);}
 function startS22(retry,atNoLook){if(retry){s2Common();G.hasDoll=true;}G.phase=22;setEnv('normal');
- if(!retry){phaseCard('2-2','神社への道');toast('町はずれの神社に 納めてしまおう。<br>来た道を北へ。街灯と白線をたどれ',5);}
- setObj('町はずれの神社へ ぬいぐるみを納めに行く（北へ）');
- if(retry&&!atNoLook){G.checkpoint='s2go';placePlayer(6,-113.5,PI);toast('……アパートの前に立っていた',3);}
- if(atNoLook){var p=pointAt(116),d=segDir(p.seg);placePlayer(p.x,p.z,dirYaw([-d[0],-d[1]]));G.f.g1=G.f.road=1;toast('……「振り返るな」の手前に戻った',3);}}
-var NOLOOK_S=114,TEMPT=['「ねえ」','「うしろ、みて」','「こっちだよ」','「おいていかないで」','「どうして すてるの」','「ねえ、ねえ、ねえ」'];
+ if(!retry){phaseCard('2-2','神社への道');toast('村はずれの神社に 納めてしまおう。<br>田んぼ道を、北の鳥居へ',5);}
+ setObj('村はずれの神社へ ぬいぐるみを納めに行く');
+ if(retry&&!atNoLook){G.checkpoint='s2go';placePlayer(VX,2.5,PI);toast('……家の前に立っていた',3);}
+ if(atNoLook){var p=pointAt(NOLOOK_S-3),d=segDir(p.seg);placePlayer(p.x,p.z,dirYaw(d));G.f.g1=G.f.road=1;G.checkpoint='s2a';toast('……「振り返るな」の手前に戻った',3);}}
+var NOLOOK_S=86,TEMPT=['「ねえ」','「うしろ、みて」','「こっちだよ」','「おいていかないで」','「どうして すてるの」','「ねえ、ねえ、ねえ」'];
 function upS22(dt){var f=G.f,s=PROJ.s;
- if(!f.g1&&s<204){f.g1=1;AU.giggle(0.06);toast('……腕の中で、くすくす笑った？',3.5);}
- if(!f.road&&s<172){f.road=1;var p=pointAt(150);dollRoad.position.set(p.x,0.28,p.z);dollRoad.visible=true;}
- if(f.road===1&&dollRoad.visible&&Math.hypot(P.x-dollRoad.position.x,P.z-dollRoad.position.z)<3.6){dollRoad.visible=false;f.road=2;AU.glitch();glitchFx();toast('……道の真ん中に、同じぬいぐるみが座っていた。<br>腕の中のものは、確かにここにある',4.5);}
- if(!G.noLook&&s<NOLOOK_S&&s>20){G.noLook=true;G.checkpoint='s2a';f.tempt=4;AU.whisper(0.3);setObj('絶対に 振り返るな（神社まで）');toast('「……ねえ。うしろ、みて」<br><b>――振り返っては、いけない</b>',5);}
+ if(!f.g1&&s>14){f.g1=1;AU.giggle(0.06);toast('……腕の中で、くすくす笑った？',3.5);}
+ if(!f.road&&s>36){f.road=1;var p=pointAt(58);dollRoad.position.set(p.x,0.33,p.z);dollRoad.visible=true;}
+ if(f.road===1&&dollRoad.visible&&Math.hypot(P.x-dollRoad.position.x,P.z-dollRoad.position.z)<3.6){dollRoad.visible=false;f.road=2;AU.glitch();glitchFx();toast('……田んぼ道の真ん中に、同じぬいぐるみが座っていた。<br>腕の中のものは、確かにここにある',4.5);}
+ if(!G.noLook&&!f.nlDone&&s>NOLOOK_S){G.noLook=true;G.checkpoint='s2a';f.tempt=4;AU.whisper(0.3);setObj('絶対に 振り返るな（神社まで）');toast('「……ねえ。うしろ、みて」<br><b>――振り返っては、いけない</b>',5);}
  if(G.noLook){
-  var d=segDir(PROJ.seg),fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),back=(fx*d[0]+fz*d[1])>0.55;
+  var d=segDir(PROJ.seg),fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),back=(fx*d[0]+fz*d[1])<-0.55;
   f.lookT=back?(f.lookT||0)+dt:Math.max(0,(f.lookT||0)-dt*2);G.danger=Math.max(G.danger*0.9,clamp((f.lookT||0)/0.5,0,1)*0.8);
   if(f.lookT>0.5){scare('doll');return;}
   f.tempt-=dt;if(f.tempt<=0){f.tempt=rand(5,9);var r=Math.random();if(r<0.4)AU.giggle(0.05);else if(r<0.7){for(var q=0;q<5;q++)AU.step(0.16,0.95,q*0.42);}else AU.whisper(0.25);toast('<span style="color:#e99">'+TEMPT[(Math.random()*TEMPT.length)|0]+'</span>',2.5);}
-  if(s<=20){G.noLook=false;G.danger=0;}}
- if(s<13)startS23(false);}
+  if(s>=RS[RS.length-3]){G.noLook=false;f.nlDone=1;G.danger=0;}}
+ if(P.z>SZ-0.5)startS23(false);}
 
-function startS23(retry){if(retry){s2Common();G.hasDoll=true;placePlayer(0,-0.5,PI);}G.phase=23;G.checkpoint='s2b';G.noLook=false;G.danger=0;setEnv('uneasy');
- shrineGhost.visible=true;shrineGhost.position.set(0,1.0,25.3);G.f.passed=0;
+function startS23(retry){if(retry){s2Common();G.hasDoll=true;placePlayer(VX,SZ-0.5,PI);}G.phase=23;G.checkpoint='s2b';G.noLook=false;G.danger=0;setEnv('uneasy');
+ shrineGhost.visible=true;shrineGhost.position.set(VX,1.0,SZ+25.3);G.f.passed=0;
  phaseCard('2-3','鳥居の奥');setObj('鳥居をくぐり、奥の社に ぬいぐるみを納める');after(1.2,function(){toast('……鳥居の奥に、誰か立っている',4);});}
-function upS23(dt){var f=G.f;
- var passed=0;for(var i=0;i<TORII_Z.length;i++)if(P.z>TORII_Z[i])passed++;
+function upS23(dt){var f=G.f,lz=P.z-SZ;
+ var passed=0;for(var i=0;i<TORII_Z.length;i++)if(lz>TORII_Z[i])passed++;
  if(passed!==f.passed){var inc=passed>f.passed;f.passed=passed;if(inc&&!f.gone&&passed>0){shrineGhost.visible=false;AU.crack(0.22);f.reapT=0.35;}}
- if(f.reapT>0){f.reapT-=dt;if(f.reapT<=0&&!f.gone){shrineGhost.position.z=Math.max(P.z+3.2,25.3-f.passed*0.9);shrineGhost.visible=true;}}
- if(!f.gone&&P.z>19.5){f.gone=1;shrineGhost.visible=false;AU.glitch();toast('……いない。',2.5);}
+ if(f.reapT>0){f.reapT-=dt;if(f.reapT<=0&&!f.gone){shrineGhost.position.z=SZ+Math.max(lz+3.2,25.3-f.passed*0.9);shrineGhost.visible=true;}}
+ if(!f.gone&&lz>19.5){f.gone=1;shrineGhost.visible=false;AU.glitch();toast('……いない。',2.5);}
  if(shrineGhost.visible){f.kd=(f.kd||0)-dt;if(f.kd<=0){f.kd=0.12;KIMG.clearRect(0,0,256,512);drawKimonoBody(KIMG,128,G.time,null,1);kimTex.needsUpdate=true;}
-  if(Math.hypot(P.x-shrineGhost.position.x,P.z-shrineGhost.position.z)<1.5){shrineGhost.visible=false;}}
+  if(Math.hypot(P.x-shrineGhost.position.x,P.z-shrineGhost.position.z)<1.5)shrineGhost.visible=false;}
  S2_LANTERNS.forEach(function(L){if(Math.random()<dt*0.4)L.pool.visible=!L.pool.visible||Math.random()<0.6;});}
-function offerDoll(){G.f.offered=1;G.locked=true;doll.material.map=dollTex0;doll.position.set(0,1.03,24.2);doll.visible=true;AU.bell();
+function offerDoll(){G.f.offered=1;G.locked=true;doll.material.map=dollTex0;doll.position.set(VX,1.03,SZ+24.2);doll.visible=true;AU.bell();
  say([['','賽銭箱の上に、そっと ぬいぐるみを置いた。'],['','……これで、もう 戻ってこない。'],['ぬいぐるみ','<span style="color:#e66">「どうして すてるの」</span>',2.4]],function(){
   doll.material.map=dollTex1;S2_LANTERNS.forEach(function(L){L.box.material.color.setHex(0x220000);L.pool.visible=false;});
   flash('#a00',0.7);glitchFx();AU.scream(true);G.locked=false;startS24(false);},2.8);}
-function startS24(retry){if(retry){s2Common();G.hasDoll=false;placePlayer(0,20.5,0);doll.material.map=dollTex1;doll.position.set(0,1.03,24.2);doll.visible=true;S2_LANTERNS.forEach(function(L){L.box.material.color.setHex(0x220000);L.pool.visible=false;});toast('……社の前に戻ってきた（お札は保持）',3);}
- G.phase=24;G.checkpoint='s2c';setEnv('loop');shrineGhost.visible=false;
- M.x=0;M.z=26.2;M.active=true;M.delay=retry?1.6:1.2;M.burstT=9;M.bursting=0;M.hist=[];setMonsterVisible(true);
- phaseCard('2-4','逃げ帰る');s2Info();updS2Obj();if(!retry)toast('逃げろ！！',2.5);}
-function updS2Obj(){setObj(G.ofuda<3?'逃げろ！ 道中の塀に貼られた「お札」を はがしながら家へ（'+G.ofuda+'/3）':'お札が揃った！ 自宅のドアへ走れ！');}
+function startS24(retry){if(retry){s2Common();G.hasDoll=false;placePlayer(VX,SZ+20.5,0);doll.material.map=dollTex1;doll.position.set(VX,1.03,SZ+24.2);doll.visible=true;S2_LANTERNS.forEach(function(L){L.box.material.color.setHex(0x220000);L.pool.visible=false;});toast('……社の前に戻ってきた（お札は保持）',3);}
+ G.phase=24;G.checkpoint='s2c';setEnv('loop');shrineGhost.visible=false;G.eyeGrow=retry?0.6:0;eyeIM.visible=true;
+ M.x=VX;M.z=SZ+26.2;M.active=true;M.delay=retry?1.6:1.2;M.burstT=9;M.bursting=0;M.hist=[];setMonsterVisible(true);
+ phaseCard('2-4','逃げ帰る');s2Info();updS2Obj();if(!retry)toast('逃げろ！！',2.5);
+ after(4,function(){if(G.phase===24)toast('……田んぼから、何かが 生えてきている',3.5);});}
+function updS2Obj(){setObj(G.ofuda<3?'逃げろ！ 道ばたの杭の「お札」を はがしながら家へ（'+G.ofuda+'/3）':'お札が揃った！ 家の玄関へ走れ！');}
 function takeOfuda(o){o.got=true;o.mesh.visible=false;o.pool.visible=false;G.ofuda++;AU.bell();s2Info();updS2Obj();M.bursting=0.8;AU.screech();toast('お札をはがした（'+G.ofuda+'/3）'+(G.ofuda<3?'':'<br>これで、家に結界を張れる'),3.5);}
-function upS24(){if(!G.f.dn&&PROJ.s>RS[11]){G.f.dn=1;if(G.ofuda<3)toast('お札が足りない……<br>道の途中に、まだ残っている',3.5);}}
-function ending2(){G.state='ending';M.active=false;showHUD(false);AU.set(AU.droneGain.gain,0,0.3);AU.set(AU.staticGain.gain,0);AU.set(AU.breathGain.gain,0);AU.clunk();
+function upS24(dt){if(!G.f.dn&&PROJ.s<14){G.f.dn=1;if(G.ofuda<3)toast('お札が足りない……<br>道の途中に、まだ残っている',3.5);}upEyes(dt);}
+
+/* カカシ：近づいたら終わり（警告なし） */
+function upKakashi(dt){if(G.story!==2||(G.phase!==22&&G.phase!==24))return;
+ for(var i=0;i<KAKASHI.length;i++){var k=KAKASHI[i],dx=P.x-k.x,dz=P.z-k.z,d=Math.hypot(dx,dz);if(d>24)continue;
+  if(d<9){var want=Math.atan2(dx,dz);k.g.rotation.y+=(((want-k.g.rotation.y+PI*3)%(PI*2))-PI)*Math.min(1,dt*(d<5?6:1.2));k.g.rotation.z=Math.sin(G.time*9+i)*0.03*(9-d)/9;
+   k.tw-=dt;if(k.tw<=0&&d<7){k.tw=rand(1.5,3.5);AU.nz(0.25,0.06,'bandpass',600,6);}}
+  if(d<2.1){k.g.position.y=0.4;scare('kakashi');return;}}}
+
+/* 田んぼの目玉と「目が合う」演出 */
+var eyeObj=new THREE.Object3D(),gazeApplied=-1;
+function setGaze(v){G.gaze=v;var q=Math.round(v*40)/40;if(q===gazeApplied)return;gazeApplied=q;var cv=renderer.domElement;cv.style.filter=q>0.01?'blur('+(q*7).toFixed(1)+'px) brightness('+(1-q*0.75).toFixed(2)+')':'none';$('gazeDark').style.opacity=(q*0.55).toFixed(2);}
+function upEyes(dt){if(!eyeIM.visible)return;G.eyeGrow=Math.min(2,(G.eyeGrow||0)+dt/5);
+ var cx=P.x,cz=P.z,fy=P.yaw,fp=P.pitch,fx=-Math.sin(fy)*Math.cos(fp),fyv=Math.sin(fp),fz=-Math.cos(fy)*Math.cos(fp),cnt=0;
+ for(var i=0;i<VEYE.length;i++){var e=VEYE[i],sp=clamp((G.eyeGrow-e.del)*1.6,0,1);var dx=e.x-cx,dz=e.z-cz,dd=dx*dx+dz*dz;
+  eyeObj.position.set(e.x,-0.3+(e.h+0.3)*sp+Math.sin(G.time*2+e.ph)*0.05,e.z);eyeObj.rotation.set(0,Math.atan2(dx,dz)+PI,Math.sin(G.time*1.5+e.ph)*0.15);var sc=e.sc*Math.max(0.001,sp);eyeObj.scale.set(sc,sc,sc);eyeObj.updateMatrix();eyeIM.setMatrixAt(i,eyeObj.matrix);
+  if(sp>0.6&&dd<18*18&&dd>0.5){var d=Math.sqrt(dd),ey=e.h+0.25-1.6,dl=Math.hypot(d,ey);if((dx*fx+dz*fz+ey*fyv)/dl>0.955)cnt++;}}
+ eyeIM.instanceMatrix.needsUpdate=true;
+ var rate=Math.min(1,cnt/4);var g=G.gaze+(rate>0?rate*0.22*dt:-0.16*dt);setGaze(clamp(g,0,1));
+ if(rate>0&&!G.f.gzMsg&&G.gaze>0.25){G.f.gzMsg=1;toast('……目を、合わせてはいけない',3);}
+ if(G.gaze>0.6&&Math.random()<dt*0.8)AU.whisper(0.1);}
+function ending2(){setGaze(0);G.state='ending';M.active=false;showHUD(false);AU.set(AU.droneGain.gain,0,0.3);AU.set(AU.staticGain.gain,0);AU.set(AU.breathGain.gain,0);AU.clunk();
  $('fade').style.opacity=1;$('ending').classList.remove('hidden');var box=$('endText');box.innerHTML='';
- var L=['ドアを閉め、三枚のお札を貼った。','……外の気配が、遠ざかっていく。','明かりをつける。','部屋の真ん中に、何かが座っている。','――神社に納めたはずの、ぬいぐるみだ。','その首には、白い着物の切れ端が 結ばれていた。','<span>「ただいま」</span>','……声は、背後の玄関から聞こえた。'];
+ var L=['玄関の戸を閉め、三枚のお札を貼った。','……外の気配が、遠ざかっていく。','明かりをつける。','部屋の真ん中に、何かが座っている。','――神社に納めたはずの、ぬいぐるみだ。','その首には、白い着物の切れ端が 結ばれていた。','<span>「ただいま」</span>','……声は、背後の玄関から聞こえた。'];
  L.forEach(function(s,i){var p=document.createElement('p');p.innerHTML=s;if(i>=6)p.className='red';box.appendChild(p);setTimeout(function(){p.classList.add('on');if(i===4)AU.stinger();if(i===6)AU.giggle(0.07);},1200+i*2600);});
  setTimeout(function(){var sec=Math.floor((performance.now()-G.start)/1000);$('endStats').innerHTML='ストーリー2「ぬいぐるみ供養」クリア<br>クリア時間 '+Math.floor(sec/60)+'分'+(sec%60)+'秒 ／ 捕まった回数 '+G.deaths;$('endFinal').classList.remove('hidden');},1200+L.length*2600+3000);}
 
@@ -1146,10 +1282,10 @@ addInter(LAMP_IP[0],LAMP_IP[1],2.6,function(){return G.phase===5&&G.stage===3&&!
 addInter(BOOTH[0],BOOTH[1]-1.0,2.4,function(){if(G.phase<2)return null;if(booth.ring)return'鳴り続ける電話に出る';return'公衆電話を見る';},function(){if(booth.ring){AU.whisper(0.3);solve(4);return;}toast('古い公衆電話だ。……受話器が、少し温かい',3);});
 addInter(GATE_AN.ex-GATE_AN.n[0]*1.2,GATE_AN.ez-GATE_AN.n[1]*1.2,2.4,function(){return G.phase===5&&G.stage===5&&!G.solved[5]?'開いている門を閉める':null;},function(){AU.clunk();solve(5);});
 addInter(6,-121.4,2.4,function(){if(G.phase===2)return'自宅に入る';if(G.phase===4)return'自宅のドア';if(G.phase===5&&G.stage>=NST)return'ドアを開けて 逃げ込む';return null;},function(){if(G.phase===2)startPhase3();else if(G.phase===4)toast('今は、店へ戻らないと……',2.5);else ending();});
-addInter(6,-121.2,2.4,function(){return G.phase===21&&!G.hasDoll?'ぬいぐるみを拾う':null;},function(){pickDoll();});
-addInter(0,23.4,2.4,function(){return G.phase===23&&!G.f.offered?'ぬいぐるみを 賽銭箱に納める':null;},function(){offerDoll();});
+addInter(HOME_DOOR[0],HOME_DOOR[1]+0.3,2.6,function(){return G.phase===21&&!G.hasDoll?'ぬいぐるみを拾う':null;},function(){pickDoll();});
+addInter(VX,SZ+23.4,2.4,function(){return G.phase===23&&!G.f.offered?'ぬいぐるみを 賽銭箱に納める':null;},function(){offerDoll();});
 OFUDA.forEach(function(o){addInter(o.x,o.z,2.4,function(){return G.phase===24&&!o.got?'お札をはがす':null;},function(){takeOfuda(o);});});
-addInter(6,-121.4,2.4,function(){return G.phase===24?(G.ofuda>=3?'ドアを開けて 逃げ込む':'自宅のドア'):null;},function(){if(G.ofuda>=3)ending2();else toast('お札が足りない……あと'+(3-G.ofuda)+'枚',2.5);});
+addInter(HOME_DOOR[0],HOME_DOOR[1]+0.2,2.6,function(){return G.phase===24?(G.ofuda>=3?'ドアを開けて 逃げ込む':'自宅のドア'):null;},function(){if(G.ofuda>=3)ending2();else toast('お札が足りない……あと'+(3-G.ofuda)+'枚',2.5);});
 var curInter=null;
 function interact(){if(G.state!=='play'||G.locked)return;if(curInter)curInter.action();}
 
@@ -1158,8 +1294,8 @@ var scareT=0,scareKind='monster';var scv=$('scareCv'),sctx=scv.getContext('2d');
 function scare(kind){if(G.state!=='play')return;G.state='scare';M.active=false;hideDialog();scareKind=kind;scareT=0;
  scv.width=Math.max(320,innerWidth>>1);scv.height=Math.max(240,innerHeight>>1);
  AU.scream(false);AU.set(AU.droneGain.gain,0,0.4);AU.set(AU.breathGain.gain,0);$('scare').classList.remove('hidden');$('scareMsg').classList.add('hidden');showHUD(false);
- $('scareTitle').textContent=kind==='ghost'?'路地の奥に、何かがいた':(kind==='doll'?'振り返ってしまった':'捕まった');
- $('scareSub').textContent={p1:'最初からやり直します',p2:'ファミレスの前からやり直します',p4:'アパートの前からやり直します',p4reg:'会計直前からやり直します',loop:'ループ開始地点からやり直します（解除した異変は保持）',s2go:'アパートの前からやり直します',s2a:'「振り返るな」の手前からやり直します',s2b:'神社の入口からやり直します',s2c:'社の前からやり直します（集めたお札は保持）'}[G.checkpoint]||'';}
+ $('scareTitle').textContent=kind==='ghost'?'路地の奥に、何かがいた':(kind==='doll'?'振り返ってしまった':(kind==='kakashi'?'カカシが、こちらを見ていた':'捕まった'));
+ $('scareSub').textContent={p1:'最初からやり直します',p2:'ファミレスの前からやり直します',p4:'アパートの前からやり直します',p4reg:'会計直前からやり直します',loop:'ループ開始地点からやり直します（解除した異変は保持）',s2go:'家の前からやり直します',s2a:'「振り返るな」の手前からやり直します',s2b:'神社の入口からやり直します',s2c:'社の前からやり直します（集めたお札は保持）'}[G.checkpoint]||'';}
 function updateScare(dt){scareT+=dt;if(scareT<1.8){drawScare(sctx,scv.width,scv.height,scareT,scareKind);$('scare').style.transform='translate('+rand(-12,12)+'px,'+rand(-12,12)+'px)';}
  else if($('scareMsg').classList.contains('hidden')){$('scare').style.transform='none';$('scareMsg').classList.remove('hidden');}}
 function retry(){$('scare').classList.add('hidden');$('pause').classList.add('hidden');G.state='play';showHUD(true);if(AU.ctx)AU.ctx.resume();
@@ -1188,10 +1324,11 @@ function update(dt){
  for(var d=0;d<2;d++){var tg=G.doorOpen?(d?1.95:-1.95):(d?0.65:-0.65);doorPanels[d].position.x=lerp(doorPanels[d].position.x,tg,dt*4);}
  if(G.phase===1){if(!G.f.reg&&Math.hypot(P.x+4.6,P.z-24)<3.4)regEvent();if(G.doorOpen&&P.z<11){startPhase2(false);return;}}
  else if(G.phase===2)upPhase2(dt);else if(G.phase===4)upPhase4(dt);else if(G.phase===5)upPhase5();
- else if(G.phase===22)upS22(dt);else if(G.phase===23)upS23(dt);else if(G.phase===24)upS24();
+ else if(G.phase===22)upS22(dt);else if(G.phase===23)upS23(dt);else if(G.phase===24)upS24(dt);
  if(G.staticT>0)G.staticT-=dt;
  if(G.state!=='play')return;
  upBranches(dt);if(G.state!=='play')return;
+ upKakashi(dt);if(G.state!=='play')return;
  upMonster(dt);if(G.state!=='play')return;
  if(G.f.flick>0){G.f.flick-=dt;intLight.intensity=Math.random()<.5?0.1:1.6;intLight.color.setHex(Math.random()<.3?0xff2020:0xfff0d8);}
  LAMPS.forEach(function(L){if(L.off>0){L.off-=dt;if(L.off<=0)L.setOn(true);}else if(G.env!=='normal'&&Math.random()<dt*(G.env==='loop'?0.5:0.25)){L.off=rand(0.05,0.6);L.setOn(false);}});
@@ -1245,6 +1382,7 @@ function AU_update(dt){if(!AU.ctx)return;
  var rate=G.danger>0.05?lerp(1.0,0.32,G.danger):((G.phase===5||G.phase===24)?1.1:(nearW?0.95:0));
  if(rate>0&&play){AU.hbT-=dt;if(AU.hbT<=0){AU.hbT=rate;AU.heart(G.phase===5||G.danger>0.05?0.25+G.danger*0.5:0.18);}}
  if(!inside&&G.env==='normal'&&(G.phase===2||G.phase===21||G.phase===22)&&Math.random()<dt*1.3)AU.cricket(rand(0.015,0.04));
+ if(G.story===2&&(G.phase===21||G.phase===22)&&Math.random()<dt*0.9)AU.frog(rand(0.02,0.05));
  if(inside&&(G.phase===1||(G.phase===4&&!G.paid))){AU.muzT-=dt;if(AU.muzT<=0){AU.muzT=3.2;AU.muzak(G.phase===4?0.94:1);}}}
 
 /* ================= NOISE OVERLAY ================= */
@@ -1270,7 +1408,7 @@ function btn(id,fn){$(id).addEventListener('pointerdown',function(e){e.preventDe
 btn('tInteract',interact);
 btn('tLight',toggleLight);
 btn('tDash',function(){TS.dash=!TS.dash;$('tDash').classList.toggle('on',TS.dash);});
-function toggleLight(){if(G.state!=='play')return;G.light=!G.light;spot.intensity=G.light?1.7:0;AU.click();$('tLight').classList.toggle('on',G.light);}
+function toggleLight(){if(G.state!=='play')return;G.light=!G.light;spot.intensity=G.light?2.0:0;AU.click();$('tLight').classList.toggle('on',G.light);}
 $('tLight').classList.add('on');
 var mDown=false,mMoved=0,mlx=0,mly=0;
 cvs.addEventListener('mousedown',function(e){if(G.state!=='play')return;mDown=true;mMoved=0;mlx=e.clientX;mly=e.clientY;});
