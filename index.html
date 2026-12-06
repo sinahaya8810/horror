@@ -443,7 +443,7 @@ function drawScare(g,w,h,t,kind){
  else if(kind==='doll')drawScareDoll(g,w,h,t);
  else if(kind==='kakashi')drawScareKakashi(g,w,h,t);
  else if(kind==='bear')drawScareBear(g,w,h,t);
- else drawScareWoman(g,w,h,t);
+ else drawScareBeast(g,w,h,t);
  g.fillStyle='rgba(150,0,0,'+(0.06+Math.random()*0.14)+')';g.fillRect(0,0,w,h);
  for(var z=0;z<(t<0.3?6:3);z++){var y2=rand(0,h),h2=rand(4,30);g.drawImage(g.canvas,0,y2,w,h2,rand(-50,50),y2,w,h2);}
  for(var l=0;l<(t<0.3?14:5);l++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.55)':'rgba(0,0,0,.85)';g.fillRect(0,rand(0,h),w,rand(1,6));}}
@@ -633,6 +633,45 @@ function drawScareBear(g,w,h,t){var lunge=t<0.2?lerp(0.4,1.1,t/0.2):1.1+(t-0.2)*
  for(var b=0;b<10;b++){var R=mulberry(b*7+1);splat(g,256-120+R()*240,40+R()*220,5+R()*12,R,0.9);}
  g.restore();}
 
+
+/* ===== ストーリー1：人の顔に見えない化け物（ジャンプスケア） ===== */
+var BEAST=(function(){var R=mulberry(4040),eyes=[],blob=[],teeth=[];
+ for(var i=0;i<26;i++){var a=R()*PI*2,d=0.18+R()*0.3;eyes.push({x:Math.cos(a)*d,y:Math.sin(a)*d*0.9-0.03,r:0.018+R()*0.05,slit:R()<0.35,ph:R()*6});}
+ for(var k=0;k<40;k++)blob.push(0.82+R()*0.3);
+ for(var r=0;r<4;r++)for(var q=0;q<18+r*4;q++)teeth.push({ring:r,a:q/(18+r*4)*PI*2+r*0.2,l:0.6+R()*0.6});
+ return{eyes:eyes,blob:blob,teeth:teeth};})();
+function drawScareBeast(g,w,h,t){
+ var lunge=t<0.18?lerp(0.35,1.15,t/0.18):1.15+(t-0.18)*0.12,s=Math.min(w,h)*lunge,j=Math.max(0,1.5-t)*20,open=Math.min(1,t*2.2);
+ g.save();g.translate(w/2+rand(-j,j),h*0.5+rand(-j,j));g.rotate(Math.sin(t*11)*0.05);
+ /* 肉の塊 */
+ var fg=g.createRadialGradient(0,0,s*0.05,0,0,s*0.6);fg.addColorStop(0,'#6a1a1e');fg.addColorStop(0.55,'#3a0c12');fg.addColorStop(1,'#120306');
+ g.fillStyle=fg;g.beginPath();for(var k=0;k<BEAST.blob.length;k++){var a=k/BEAST.blob.length*PI*2,r=s*0.55*BEAST.blob[k]*(1+Math.sin(t*6+k)*0.02);var x=Math.cos(a)*r,y=Math.sin(a)*r*0.92;if(k)g.lineTo(x,y);else g.moveTo(x,y);}g.closePath();g.fill();
+ g.strokeStyle='rgba(20,0,30,.55)';g.lineWidth=Math.max(1,s*0.006);for(var v=0;v<22;v++){var va=v/22*PI*2;g.beginPath();g.moveTo(Math.cos(va)*s*0.12,Math.sin(va)*s*0.12);g.quadraticCurveTo(Math.cos(va+0.3)*s*0.3,Math.sin(va+0.3)*s*0.3,Math.cos(va)*s*0.52,Math.sin(va)*s*0.48);g.stroke();}
+ /* 眼の群れ */
+ for(var e=0;e<BEAST.eyes.length;e++){var E=BEAST.eyes[e],ex=E.x*s,ey=E.y*s,er=E.r*s;if(Math.hypot(E.x,E.y)<0.17*Math.max(0.6,open))continue;
+  ell(g,ex,ey,er*1.25,er*1.0,'#1a0406');ell(g,ex,ey,er,er*0.78,'#e4d8c4');
+  g.strokeStyle='rgba(180,0,0,.8)';g.lineWidth=1;for(var vv=0;vv<5;vv++){g.beginPath();g.moveTo(ex+Math.cos(vv*1.3)*er,ey+Math.sin(vv*1.3)*er*0.78);g.lineTo(ex+Math.cos(vv*1.3)*er*0.45,ey+Math.sin(vv*1.3)*er*0.35);g.stroke();}
+  var px=ex-E.x*er*0.6+Math.sin(t*20+E.ph)*er*0.08,py=ey-E.y*er*0.6;ell(g,px,py,er*0.48,er*0.48,'#b0a020');
+  if(E.slit)ell(g,px,py,er*0.1,er*0.42,'#000');else ell(g,px,py,er*0.24,er*0.24,'#000');}
+ /* 中央：花びらのように開く口と、渦を巻く牙 */
+ var mr=s*(0.1+open*0.12);
+ for(var p=0;p<5;p++){var pa=p/5*PI*2+0.3;g.fillStyle='#521216';g.beginPath();g.moveTo(Math.cos(pa-0.45)*mr,Math.sin(pa-0.45)*mr);g.quadraticCurveTo(Math.cos(pa)*mr*(1.9+open*0.5),Math.sin(pa)*mr*(1.9+open*0.5),Math.cos(pa+0.45)*mr,Math.sin(pa+0.45)*mr);g.closePath();g.fill();
+  g.fillStyle='#e8dcc0';for(var tt=0;tt<5;tt++){var ta=pa-0.35+tt*0.17,tr=mr*(1.05+Math.sin(tt*1.1)*0.1);g.beginPath();g.moveTo(Math.cos(ta)*tr,Math.sin(ta)*tr);g.lineTo(Math.cos(ta+0.05)*tr*1.25,Math.sin(ta+0.05)*tr*1.25);g.lineTo(Math.cos(ta+0.1)*tr,Math.sin(ta+0.1)*tr);g.fill();}}
+ var th=g.createRadialGradient(0,0,0,0,0,mr);th.addColorStop(0,'#000');th.addColorStop(0.7,'#1a0003');th.addColorStop(1,'#4a0a10');g.fillStyle=th;g.beginPath();g.arc(0,0,mr,0,PI*2);g.fill();
+ g.fillStyle='#ded2b6';for(var n=0;n<BEAST.teeth.length;n++){var T=BEAST.teeth[n],rr=mr*(0.95-T.ring*0.2),ta2=T.a+t*(T.ring%2?0.6:-0.6),tl=mr*0.16*T.l;
+  g.beginPath();g.moveTo(Math.cos(ta2-0.06)*rr,Math.sin(ta2-0.06)*rr);g.lineTo(Math.cos(ta2+0.05)*(rr-tl),Math.sin(ta2+0.05)*(rr-tl));g.lineTo(Math.cos(ta2+0.06)*rr,Math.sin(ta2+0.06)*rr);g.fill();}
+ /* 黒い粘液 */
+ g.fillStyle='rgba(8,2,4,.9)';for(var d=0;d<9;d++){var dx=-s*0.4+d*s*0.1,dl=s*(0.1+((d*7)%5)*0.05)*Math.min(1,0.3+t);g.fillRect(dx,s*0.35,s*0.018,dl);ell(g,dx+s*0.009,s*0.35+dl,s*0.014,s*0.02,'rgba(8,2,4,.9)');}
+ g.restore();}
+
+/* 捕まった瞬間に画面へ飛び散る血 */
+var SCR_BLOOD=(function(){var R=mulberry(777),a=[];for(var i=0;i<9;i++)a.push({x:0.1+R()*0.8,y:0.08+R()*0.7,r:0.05+R()*0.11,seed:(R()*1e6)|0,drips:[R(),R(),R(),R()]});a.push({x:0.5,y:0.42,r:0.16,seed:9,drips:[0.2,0.5,0.8,0.4]});return a;})();
+function drawBloodOverlay(g,w,h,t){var s=Math.min(w,h),grow=Math.min(1,t/0.12);
+ for(var i=0;i<SCR_BLOOD.length;i++){var b=SCR_BLOOD[i],x=b.x*w,y=b.y*h,r=b.r*s*grow;if(r<1)continue;
+  splat(g,x,y,r,mulberry(b.seed),0.88);
+  g.fillStyle='rgba(90,0,6,.9)';for(var k=0;k<4;k++){var dx=x+(b.drips[k]-0.5)*r*1.4,dl=r*(0.6+b.drips[k]*2)*Math.min(1.6,t*0.9),dw=Math.max(2,r*0.09);g.fillRect(dx-dw/2,y,dw,dl);ell(g,dx,y+dl,dw*0.8,dw*1.1,'rgba(90,0,6,.9)');}
+  ell(g,x-r*0.3,y-r*0.3,r*0.12,r*0.07,'rgba(255,200,200,.35)');}}
+
 /* ================= AUDIO ================= */
 var AU={ctx:null,vol:0.8,muted:false,hbT:0,muzT:2,ringIv:null};
 AU.init=function(){
@@ -669,6 +708,19 @@ AU.click=function(){this.tone(1800,0.02,'square',0.06);this.nz(0.02,0.08,'highpa
 AU.register=function(){this.nz(0.28,0.16,'bandpass',2400,2);this.tone(2093,0.55,'sine',0.16,0.12);this.tone(2637,0.8,'sine',0.14,0.2);this.tone(110,0.15,'square',0.07,0.4);this.nz(0.15,0.2,'lowpass',600,1,0.42);};
 AU.chime=function(){this.tone(659,0.6,'sine',0.12);this.tone(523,0.8,'sine',0.12,0.38);};
 AU.stinger=function(){this.nz(0.8,0.6,'highpass',1200,0.7);this.tone(1100,0.55,'sawtooth',0.22,0,2600,this.dist);this.tone(46,0.9,'sine',0.55,0,28);};
+AU.voice=function(f0,f1,f2,dur,forms,vol,vib,rough){if(!this.ctx)return;var c=this.ctx,t=c.currentTime;
+ var o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f1,t+dur*0.3);o.frequency.linearRampToValueAtTime(f2,t+dur);
+ var lf=c.createOscillator();lf.frequency.value=vib[0];var lg=c.createGain();lg.gain.value=vib[1];lf.connect(lg);lg.connect(o.frequency);
+ var amp=c.createGain();amp.gain.value=1;if(rough){var rl=c.createOscillator();rl.frequency.value=rough;var rg=c.createGain();rg.gain.value=0.45;rl.connect(rg);rg.connect(amp.gain);rl.start(t);rl.stop(t+dur+0.1);}
+ var env=c.createGain();env.gain.setValueAtTime(0.0001,t);env.gain.exponentialRampToValueAtTime(vol,t+0.04);env.gain.setValueAtTime(vol,t+dur*0.7);env.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ var mix=c.createGain();mix.gain.value=1;forms.forEach(function(F){var bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=F[0];bp.Q.value=F[1];var fg=c.createGain();fg.gain.value=F[2];o.connect(bp);bp.connect(fg);fg.connect(mix);});
+ var ns=c.createBufferSource();ns.buffer=this.noise;var nf=c.createBiquadFilter();nf.type='bandpass';nf.frequency.value=forms[0][0];nf.Q.value=1;var ng=c.createGain();ng.gain.value=0.35;ns.connect(nf);nf.connect(ng);ng.connect(mix);
+ mix.connect(amp);amp.connect(env);env.connect(this.dist);env.connect(this.master);o.start(t);lf.start(t);ns.start(t);o.stop(t+dur+0.1);lf.stop(t+dur+0.1);ns.stop(t+dur+0.1);};
+/* 人の悲鳴 */
+AU.shriek=function(){this.voice(900,1350,950,1.7,[[1050,4,1.6],[1700,6,1.1],[3000,8,0.6]],0.75,[7.5,45],0);this.voice(760,1150,820,1.6,[[950,4,1.2],[1500,6,0.8],[2800,8,0.4]],0.5,[6.5,35],0);this.nz(1.4,0.4,'bandpass',2600,1.2,0,0.02);this.tone(42,1.0,'sine',0.6,0,28);};
+/* クマの低い叫び「わぁー！」 */
+AU.roar=function(){this.voice(120,135,78,1.9,[[600,3,1.6],[1050,4,1.2],[2300,6,0.5]],0.9,[5,6],32);this.voice(82,90,55,1.9,[[420,3,1.3],[900,4,0.9]],0.7,[4,4],24);this.nz(1.6,0.5,'lowpass',700,0.7,0,0.05);this.tone(38,1.6,'sine',0.75,0,26);};
+AU.splat=function(){this.nz(0.22,0.6,'lowpass',520,0.8);this.nz(0.12,0.3,'bandpass',1400,2,0.03);this.tone(70,0.2,'sine',0.5,0,40);for(var k=0;k<4;k++)this.nz(0.05,0.15,'bandpass',rand(600,1600),3,0.15+k*0.12);};
 AU.scream=function(soft){var m=soft?0.55:1;this.tone(380,0.95,'sawtooth',0.38*m,0,1500,this.dist);this.tone(523,0.95,'sawtooth',0.3*m,0.03,1900,this.dist);this.tone(260,1.3,'square',0.25*m,0.15,85,this.dist);this.nz(1.4,0.85*m,'bandpass',1800,0.5);this.tone(40,1.1,'sine',0.65*m,0,25);};
 AU.screech=function(){this.tone(880,0.6,'sawtooth',0.12,0,1500,this.dist);this.nz(0.5,0.16,'highpass',3200,1);};
 AU.glitch=function(){for(var i=0;i<7;i++)this.tone(rand(100,2200),0.04,'square',0.07,i*0.035);};
@@ -1382,12 +1434,17 @@ function interact(){if(G.state!=='play'||G.locked)return;if(curInter)curInter.ac
 
 /* ================= SCARE ================= */
 var scareT=0,scareKind='monster';var scv=$('scareCv'),sctx=scv.getContext('2d');
-function scare(kind){if(G.state!=='play')return;G.state='scare';M.active=false;hideDialog();scareKind=kind;scareT=0;
- scv.width=Math.max(320,innerWidth>>1);scv.height=Math.max(240,innerHeight>>1);
- AU.scream(false);AU.set(AU.droneGain.gain,0,0.4);AU.set(AU.breathGain.gain,0);$('scare').classList.remove('hidden');$('scareMsg').classList.add('hidden');showHUD(false);
+var SCR_TJ=1.9,scareJ=false;
+function scare(kind){if(G.state!=='play')return;G.state='scare';M.active=false;hideDialog();scareKind=kind;scareT=0;scareJ=false;
+ scv.width=Math.max(320,innerWidth>>1);scv.height=Math.max(240,innerHeight>>1);sctx.clearRect(0,0,scv.width,scv.height);$('scare').style.background='transparent';
+ AU.splat();AU.set(AU.staticGain.gain,0,0.05);AU.tone(55,0.18,'sine',0.45,0.7,38);AU.tone(48,0.2,'sine',0.35,0.9,34);AU.tone(55,0.18,'sine',0.3,1.45,38);AU.set(AU.droneGain.gain,0,0.4);AU.set(AU.breathGain.gain,0);$('scare').classList.remove('hidden');$('scareMsg').classList.add('hidden');showHUD(false);
  $('scareTitle').textContent=kind==='ghost'?'路地の奥に、何かがいた':(kind==='doll'?'振り返ってしまった':(kind==='kakashi'?'カカシが、こちらを見ていた':(kind==='bear'?'クマに 捕まった':'捕まった')));
  $('scareSub').textContent={p1:'最初からやり直します',p2:'ファミレスの前からやり直します',p4:'アパートの前からやり直します',p4reg:'会計直前からやり直します',loop:'ループ開始地点からやり直します（解除した異変は保持）',s2go:'家の前からやり直します',s2a:'「振り返るな」の手前からやり直します',s2b:'神社の入口からやり直します',s2c:'社の前からやり直します（集めたお札は保持）'}[G.checkpoint]||'';}
-function updateScare(dt){scareT+=dt;if(scareT<1.8){drawScare(sctx,scv.width,scv.height,scareT,scareKind);$('scare').style.transform='translate('+rand(-12,12)+'px,'+rand(-12,12)+'px)';}
+function updateScare(dt){scareT+=dt;var w=scv.width,h=scv.height;
+ if(scareT<SCR_TJ){sctx.clearRect(0,0,w,h);drawBloodOverlay(sctx,w,h,scareT);var a=clamp((scareT-0.35)/1.45,0,1);a=a*a*(3-2*a);sctx.fillStyle='rgba(0,0,0,'+(a*0.97).toFixed(3)+')';sctx.fillRect(0,0,w,h);return;}
+ if(!scareJ){scareJ=true;$('scare').style.background='#000';if(scareKind==='bear'||scareKind==='doll')AU.roar();else AU.shriek();}
+ var tj=scareT-SCR_TJ;
+ if(tj<1.5){drawScare(sctx,w,h,tj,scareKind);$('scare').style.transform='translate('+rand(-14,14)+'px,'+rand(-14,14)+'px)';}
  else if($('scareMsg').classList.contains('hidden')){$('scare').style.transform='none';$('scareMsg').classList.remove('hidden');}}
 function retry(){$('scare').classList.add('hidden');$('pause').classList.add('hidden');G.state='play';showHUD(true);if(AU.ctx)AU.ctx.resume();
  switch(G.checkpoint){case'p2':startPhase2(true);break;case'p4':startPhase4(true);break;case'p4reg':retryP4reg();break;case'loop':restoreLoop();break;case's2go':startS22(true,false);break;case's2a':startS22(true,true);break;case's2b':startS23(true);break;case's2c':startS24(true);break;default:startPhase1();}}
